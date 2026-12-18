@@ -1063,7 +1063,7 @@ button:disabled{opacity:.55}
 .dghost.dwarn{max-width:240px;background:var(--st-warn,#f5b94a);color:#0b0b0b;white-space:normal}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<style>/* version téléphone : l'en-tête passe sous la barre d'état de l'iPhone */header.top{padding-top:env(safe-area-inset-top,0px)}nav.tabs{bottom:calc(-1 * var(--sbfix,0px))}.brand{display:inline-flex;align-items:center;gap:8px}.brand svg{width:34px;height:34px;flex:none}</style>
+<style>/* version téléphone : l'en-tête passe sous la barre d'état de l'iPhone */header.top{padding-top:env(safe-area-inset-top,0px)}nav.tabs{bottom:calc(-1 * var(--sbfix,0px))}.brand{display:inline-flex;align-items:center;gap:8px}.brand svg{width:34px;height:34px;flex:none}@media(max-width:480px){.sync{display:none}.brand{gap:6px}.brand svg{width:30px;height:30px}}</style>
 </head>
 <body>
 <header class="top">

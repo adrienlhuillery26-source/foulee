@@ -28,7 +28,8 @@ reg = ("<script>/* iPhone installé : si la hauteur annoncée oublie la barre d'
 safe = ('<style>/* version téléphone : l\'en-tête passe sous la barre d\'état de l\'iPhone */'
         'header.top{padding-top:env(safe-area-inset-top,0px)}'
         'nav.tabs{bottom:calc(-1 * var(--sbfix,0px))}'
-        '.brand{display:inline-flex;align-items:center;gap:8px}.brand svg{width:34px;height:34px;flex:none}</style>\n')
+        '.brand{display:inline-flex;align-items:center;gap:8px}.brand svg{width:34px;height:34px;flex:none}'
+        '@media(max-width:480px){.sync{display:none}.brand{gap:6px}.brand svg{width:30px;height:30px}}</style>\n')
 assert src.count('</head>') == 1
 brand = '<a class="brand" href="#jour">Foulée</a>'
 assert src.count(brand) == 1
