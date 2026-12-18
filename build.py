@@ -17,11 +17,18 @@ head = ('\n<link rel="manifest" href="manifest.webmanifest">'
         '\n<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">')
 vp = '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
 assert src.count(vp) == 1 and src.count('</body>') == 1
-reg = ("<script>/* version téléphone : fonctionnement hors ligne */"
+reg = ("<script>/* iPhone installé : si la hauteur annoncée oublie la barre d'état, la barre du bas est recalée en bas de l'écran */"
+       "(function(){if(!navigator.standalone)return;var p=document.createElement('div');"
+       "p.style.cssText='position:fixed;top:0;left:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';"
+       "document.body.appendChild(p);var f=function(){var t=p.offsetHeight,g=screen.height-innerHeight,"
+       "ok=innerWidth<innerHeight&&t>0&&Math.abs(g-t)<=4;document.documentElement.style.setProperty('--sbfix',ok?g+'px':'0px')};"
+       "f();addEventListener('resize',f);addEventListener('orientationchange',function(){setTimeout(f,300)})})();</script>\n"
+       "<script>/* version téléphone : fonctionnement hors ligne */"
        "if('serviceWorker' in navigator&&window.top===window.self&&!/(^|\\.)claude\\.ai$/.test(location.hostname))"
        "addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>\n")
 safe = ('<style>/* version téléphone : l\'en-tête passe sous la barre d\'état de l\'iPhone */'
-        'header.top{padding-top:env(safe-area-inset-top,0px)}</style>\n')
+        'header.top{padding-top:env(safe-area-inset-top,0px)}'
+        'nav.tabs{bottom:calc(-1 * var(--sbfix,0px))}</style>\n')
 assert src.count('</head>') == 1
 html = src.replace(vp, vp + head).replace('</head>', safe + '</head>').replace('</body>', reg + '</body>')
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
