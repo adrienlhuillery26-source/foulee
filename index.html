@@ -1063,12 +1063,39 @@ button:disabled{opacity:.55}
 .dghost.dwarn{max-width:240px;background:var(--st-warn,#f5b94a);color:#0b0b0b;white-space:normal}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<style>/* version téléphone : l'en-tête passe sous la barre d'état de l'iPhone */header.top{padding-top:env(safe-area-inset-top,0px)}nav.tabs{bottom:calc(-1 * var(--sbfix,0px))}</style>
+<style>/* version téléphone : l'en-tête passe sous la barre d'état de l'iPhone */header.top{padding-top:env(safe-area-inset-top,0px)}nav.tabs{bottom:calc(-1 * var(--sbfix,0px))}.brand{display:inline-flex;align-items:center;gap:8px}.brand svg{width:34px;height:34px;flex:none}</style>
 </head>
 <body>
 <header class="top">
  <div class="wrap">
-  <a class="brand" href="#jour">Foulée</a>
+  <a class="brand" href="#jour"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+<defs>
+ <linearGradient id="flg" x1="15" y1="88" x2="88" y2="12" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--a2)"/><stop offset=".55" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--hi)"/></linearGradient>
+ <linearGradient id="flb" x1="0" y1="84" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-opacity="0" style="stop-color:var(--a1)"/><stop offset="1" stop-opacity=".8" style="stop-color:var(--a1)"/></linearGradient>
+ <radialGradient id="flf" cx="50" cy="40" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-opacity=".28" style="stop-color:var(--a2)"/><stop offset="1" stop-opacity=".04" style="stop-color:var(--a2)"/></radialGradient>
+ 
+ <clipPath id="flc"><path d="M50 16 79 33v34L50 84 21 67V33z"/></clipPath>
+</defs>
+
+<g transform="translate(0 0) scale(1)">
+ <path d="M50 7 87 28.5v43L50 93 13 71.5v-43z" fill="url(#flf)" stroke="url(#flg)" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M50 16 79 33v34L50 84 21 67V33z" fill="none" stroke-opacity=".35" stroke-width="1.4" stroke-linejoin="round" style="stroke:var(--a1)"/>
+ <g clip-path="url(#flc)">
+  <rect x="24" y="68" width="9" height="40" rx="2" fill="url(#flb)"/>
+  <rect x="35" y="62" width="9" height="40" rx="2" fill="url(#flb)"/>
+  <rect x="46" y="54" width="9" height="50" rx="2" fill="url(#flb)"/>
+ </g>
+ <path d="M21 70 33 61 43 65 50 58" fill="none" stroke="url(#flg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(63 52) scale(1.12)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="url(#flg)" stroke-width="5.6"><path d="M4-15-1-2M3-12 9-8 13-12M3-12-3-8-8-11M-1-2 6 3 4 11M-1-2-5 5-13 6"/></g>
+  <circle cx="8.5" cy="-21.5" r="5" style="fill:var(--hi)"/>
+ </g>
+ <circle cx="33" cy="61" r="3.2" style="fill:var(--hi)"/>
+ <circle cx="43" cy="65" r="3.2" style="fill:var(--hi)"/>
+ <path d="M40 37h9M36 44h8" stroke="url(#flg)" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
+ <path d="M42 77 50 72.5 58 77" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" style="stroke:var(--hi)"/>
+ <path d="M42 82.5 50 78 58 82.5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--hi)"/>
+</g></svg>Foulée</a>
   <a class="gchip" id="gchip" href="#rang" hidden></a>
   <span class="sync" id="sync">Chargement…</span>
   <nav class="tabs" aria-label="Sections">
