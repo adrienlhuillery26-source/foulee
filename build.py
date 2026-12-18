@@ -11,7 +11,7 @@ head = ('\n<link rel="manifest" href="manifest.webmanifest">'
         f'\n<meta name="theme-color" content="{BG}">'
         '\n<meta name="mobile-web-app-capable" content="yes">'
         '\n<meta name="apple-mobile-web-app-capable" content="yes">'
-        '\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+        '\n<meta name="apple-mobile-web-app-status-bar-style" content="black">'
         '\n<meta name="apple-mobile-web-app-title" content="Foulée">'
         '\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
         '\n<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">')
@@ -20,7 +20,10 @@ assert src.count(vp) == 1 and src.count('</body>') == 1
 reg = ("<script>/* version téléphone : fonctionnement hors ligne */"
        "if('serviceWorker' in navigator&&window.top===window.self&&!/(^|\\.)claude\\.ai$/.test(location.hostname))"
        "addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>\n")
-html = src.replace(vp, vp + head).replace('</body>', reg + '</body>')
+safe = ('<style>/* version téléphone : l\'en-tête passe sous la barre d\'état de l\'iPhone */'
+        'header.top{padding-top:env(safe-area-inset-top,0px)}</style>\n')
+assert src.count('</head>') == 1
+html = src.replace(vp, vp + head).replace('</head>', safe + '</head>').replace('</body>', reg + '</body>')
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 
 # Icône originale : piste montante et point d'arrivée

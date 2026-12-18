@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#080B18">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Foulée">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -1063,6 +1063,7 @@ button:disabled{opacity:.55}
 .dghost.dwarn{max-width:240px;background:var(--st-warn,#f5b94a);color:#0b0b0b;white-space:normal}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack-t td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>/* version téléphone : l'en-tête passe sous la barre d'état de l'iPhone */header.top{padding-top:env(safe-area-inset-top,0px)}</style>
 </head>
 <body>
 <header class="top">
