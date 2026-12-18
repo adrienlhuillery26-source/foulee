@@ -9,5 +9,5 @@ const N={a1:'#278BFF',a2:'#914BFF',hi:'#39D9FF',bg:'#080B18'};const out=process.
  await shot('icon-512.png',512,mark(N,'b',{bgFill:N.bg,pad:12}),true);
  await shot('maskable-512.png',512,mark(N,'c',{bgFill:N.bg,pad:20}),false);
  await shot('apple-touch-icon.png',180,mark(N,'d',{bgFill:N.bg,pad:12}),false);
- await shot('preview-1024.png',1024,mark(N,'e',{bgFill:N.bg,pad:12}),true);
+
  await b.close()})();
