@@ -70,6 +70,27 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "figma-create-new-file": {
+      "commit": "e72fb1f3551281c6e044c1fc6fcdb7e70317ff1e",
+      "computedHash": "2d6baaccf04378c0f071d6d665a0f365b01e65f35f87e2afb2a3f1da24cff583",
+      "skillPath": "skills/figma-create-new-file/SKILL.md",
+      "source": "figma/mcp-server-guide",
+      "sourceType": "github"
+    },
+    "figma-generate-design": {
+      "commit": "e72fb1f3551281c6e044c1fc6fcdb7e70317ff1e",
+      "computedHash": "29cb6da82ac461925387059c4b1b8442dff4dee9e554821d9f549b4c7f085fe1",
+      "skillPath": "skills/figma-generate-design/SKILL.md",
+      "source": "figma/mcp-server-guide",
+      "sourceType": "github"
+    },
+    "figma-use": {
+      "commit": "e72fb1f3551281c6e044c1fc6fcdb7e70317ff1e",
+      "computedHash": "427d29ed38a81ab6da5520192adc42d2d00a6e0147b682813bd279d5c13bcd4b",
+      "skillPath": "skills/figma-use/SKILL.md",
+      "source": "figma/mcp-server-guide",
+      "sourceType": "github"
+    },
     "find-animation-opportunities": {
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "computedHash": "0228c6280d442bb76e7c7cd6bfe294cee853f163376261825cb4c51c70081fe5",
@@ -96,6 +117,13 @@
       "computedHash": "3a6263db7692f53f1718bc95e68cedbcd11dabf0f74aca07da1031d5ea204a93",
       "skillPath": "skills/improve-animations/SKILL.md",
       "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "interaction-design": {
+      "commit": "a3f092f9bd183eef8c25ec5ea7f0bb97505b94d3",
+      "computedHash": "cf5f78cd5383b51454e4654887a2c33235e4b4ce972b6c8aea53490c802f19c4",
+      "skillPath": "SKILL.md",
+      "source": "rastian/interaction-design-skills",
       "sourceType": "github"
     },
     "interrupt-ui": {
