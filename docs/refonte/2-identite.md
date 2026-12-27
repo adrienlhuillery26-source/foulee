@@ -1,6 +1,6 @@
 # Étape 2 : identité, trois pistes de logo et trois directions
 
-Statut : **en attente du choix**. Rien n'est appliqué à l'application.
+Statut : **directions choisies (les trois), logo à choisir**.
 
 Les maquettes montrent le même contenu aux mêmes places que l'application actuelle. Chiffres fictifs. Images dans `directions/`.
 
@@ -24,3 +24,7 @@ Le nom Foulée est conservé. Aucune recherche de marque déposée n'a été fai
 ## Contrôles
 
 Contrastes du texte principal, du texte secondaire et des boutons vérifiés au niveau AA sur les trois palettes. Les autres couples seront vérifiés à l'étape 3, sur la direction choisie.
+
+## Décision
+
+Les trois directions sont gardées, avec l'ambiance d'origine, sur un socle commun. Voir `3-socle.md`. Le logo reste à choisir.
