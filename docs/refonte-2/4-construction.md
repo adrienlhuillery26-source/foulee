@@ -41,3 +41,16 @@ Règle suivie : chaque amélioration d'usage prend la forme d'un objet en relief
 Ces contrôles ont tourné juste avant une dernière retouche d'une phrase d'aide (« et ta douleur si tu en as »).
 
 Fluidité, processeur ralenti 4 fois : 59 à 60 images par seconde pour « Comme prévu » et l'effort. **La fin de séance reste lourde** : environ 10 images par seconde pendant l'arrivée, avant comme après, et 17 contre 19 quand le message s'affiche. Sans ralenti : 40 puis 47 (39 puis 51 avant). La machine de test n'a pas de carte graphique, un téléphone fait mieux. À alléger à l'étape 6.
+
+## Retours sur l'aperçu (27 décembre)
+
+| Défaut signalé | Cause | Correction |
+| --- | --- | --- |
+| « Ta nuit » et « Forme du jour » collés aux bords | l'ambiance ajoutait un cadre sans marge intérieure | deux vrais panneaux, avec marge et espace entre eux |
+| Pastille carrée dans un sélecteur arrondi | arrondis différents | la pastille suit son rail |
+| Jours du calendrier illisibles | ils héritaient du relief du grand compte à rebours | texte net, jour au-dessus du chiffre |
+| Bannière de rang coupée | « Sur cet appareil » l'écrasait au-delà de 420 px | mention masquée sur téléphone, bannière qui se resserre seule |
+
+Mes contrôles s'arrêtaient à 390 px de large. Ils vont maintenant de 320 à 440 px : 7 combinaisons d'ambiance et de largeur sur tous les écrans sans défaut, bannière 160/160 (rangs et séries les plus longs).
+
+![Retours](captures/etape-4-retours.webp)
