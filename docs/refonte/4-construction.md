@@ -27,7 +27,7 @@
 | En ligne aujourd'hui (sans coureur 3D) | 474 Ko |
 | Démo du diagnostic (avec coureur 3D) | 847 Ko |
 | Étape 3 | 911 Ko |
-| **Maintenant** | **444 Ko** |
+| **Maintenant** | **441 Ko** |
 
 - Images du coureur et polices sorties du fichier, chargées à la demande et gardées hors ligne. Code et styles compactés à la fabrication (`build.py`).
 - Icônes : 600 Ko avant, 19 Ko après.
