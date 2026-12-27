@@ -63,6 +63,9 @@ os.makedirs(os.path.join(OUT, 'icons'), exist_ok=True)
 subprocess.run(['node', os.path.join(OUT, 'logo/render.js'), os.path.join(OUT, 'icons')], check=True, env=NODE_ENV)
 man = {"name": "Foulée", "short_name": "Foulée", "categories": ["fitness", "sports"], "lang": "fr", "start_url": "./", "scope": "./",
        "display": "standalone", "orientation": "portrait", "background_color": BG, "theme_color": BG,
+       "description": "Coach de course à pied et de trail",
+       "shortcuts": [{"name": n, "url": "./#" + u, "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
+                     for n, u in (("Calendrier", "calendrier"), ("Programme", "programme"), ("Rang et quêtes", "rang"))],
        "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
                  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
                  {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}

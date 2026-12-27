@@ -9,7 +9,7 @@ Le premier tour avait posé les couleurs des quatre ambiances. Celui-ci finit le
 | Tailles de texte écrites en dur | 71 valeurs | 10 jetons, plus les titres fluides et quelques exceptions listées plus bas |
 | Tailles visibles sur la page Rang | 13 | 9 |
 | Arrondis | 34 valeurs | 6 jetons, plus les ronds et les petites barres |
-| Couleurs isolées dans les règles | 132 | 97, surtout des dessins : coureur, muscles, parcours |
+| Couleurs isolées dans les règles | 132 | 92, surtout des dessins : coureur, muscles, parcours |
 | Bord des champs | trop pâle | au moins 3,7 pour 1 |
 | Commandes repliées sans flèche | 2 | 0 |
 
