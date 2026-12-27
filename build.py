@@ -41,6 +41,8 @@ def sortir(m):
     if f not in media: media.append(f)
     return 'media/' + f
 html = re.sub(r'data:(image/webp|font/woff2);base64,([A-Za-z0-9+/=]{3000,})', sortir, html)
+# polices demandées dès le début du chargement, avec la page
+html = html.replace(vp, vp + ''.join(f'\n<link rel="preload" as="font" type="font/woff2" href="media/{f}" crossorigin>' for f in media if f.endswith('.woff2')))
 for f in os.listdir(MED):
     if f not in media: os.remove(os.path.join(MED, f))
 def compacter(code, ext):
@@ -72,6 +74,6 @@ man = {"name": "Foulée", "short_name": "Foulée", "categories": ["fitness", "sp
 open(os.path.join(OUT, 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps(man, ensure_ascii=False, indent=1))
 
 ver = hashlib.sha256(html.encode()).hexdigest()[:10]
-sw = open(os.path.join(OUT, 'sw.tmpl.js'), encoding='utf-8').read().replace('__VER__', ver).replace('/*__MEDIA__*/', ''.join(f",'media/{f}'" for f in media))
+sw = open(os.path.join(OUT, 'sw.tmpl.js'), encoding='utf-8').read().replace('__VER__', ver).replace('/*__MEDIA__*/', ','.join(f"'media/{f}'" for f in media))
 open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
 print('version', ver)
