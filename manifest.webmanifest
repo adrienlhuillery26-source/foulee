@@ -1,6 +1,10 @@
 {
  "name": "Foulée",
  "short_name": "Foulée",
+ "categories": [
+  "fitness",
+  "sports"
+ ],
  "lang": "fr",
  "start_url": "./",
  "scope": "./",
@@ -24,6 +28,12 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  },
+  {
+   "src": "icons/mono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "monochrome"
   }
  ]
 }

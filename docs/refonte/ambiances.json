@@ -13,9 +13,9 @@
   "acc": "#FFCB7A",
   "btn": "linear-gradient(#FFC765,#FFB845)",
   "on": "#1C1303",
-  "s1": "#FFB845",
-  "s2": "#8CC4E0",
-  "s3": "#A9D8B4",
+  "s1": "#D98612",
+  "s2": "#4C9BE6",
+  "s3": "#1FA88A",
   "cool": "#6FA3BD"
  },
  "frontale-j": {
@@ -32,9 +32,9 @@
   "acc": "#774504",
   "btn": "linear-gradient(#FFC765,#F9B03A)",
   "on": "#1C1303",
-  "s1": "#B0690A",
-  "s2": "#2F6C8C",
-  "s3": "#2E7A52",
+  "s1": "#C2720A",
+  "s2": "#1F62B0",
+  "s3": "#1F8A5B",
   "cool": "#7C9AAA"
  },
  "couloir": {
@@ -70,9 +70,9 @@
   "acc": "#A9BDFF",
   "btn": "linear-gradient(#FFE600,#FFE600)",
   "on": "#0B1A4A",
-  "s1": "#7C9BFF",
-  "s2": "#FF9A5C",
-  "s3": "#4FD6A8",
+  "s1": "#6A8BFF",
+  "s2": "#E5793A",
+  "s3": "#20A87F",
   "cool": "#6F90FF"
  },
  "relief": {
@@ -89,9 +89,9 @@
   "acc": "#185A42",
   "btn": "linear-gradient(#237A5A,#1E6B4F)",
   "on": "#fff",
-  "s1": "#1E6B4F",
-  "s2": "#A2572F",
-  "s3": "#2B6CA3",
+  "s1": "#0F7350",
+  "s2": "#D9702F",
+  "s3": "#2A5FB8",
   "cool": "#1E6B4F"
  },
  "relief-n": {
@@ -108,9 +108,9 @@
   "acc": "#8FDCB6",
   "btn": "linear-gradient(#93DFB9,#7FD1A9)",
   "on": "#0C211C",
-  "s1": "#7FD1A9",
-  "s2": "#E0A67F",
-  "s3": "#8DB9EE",
+  "s1": "#2FA873",
+  "s2": "#DE7D44",
+  "s3": "#6098E2",
   "cool": "#7FD1A9"
  }
 }

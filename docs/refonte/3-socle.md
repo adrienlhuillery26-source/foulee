@@ -38,4 +38,8 @@ Couleurs : `ambiances.json`. Images : `ambiances/`.
 - 93 vérifications de bascule : clair et sombre, suivi du téléphone, retour à Foulée, données identiques, aucun débordement à 320 et 390 points.
 - Non-régression : navigation 340/340, interactions 38/38, 3D 28/28, petites pièces 18/18, coureur 14/14, ouverture 5/5, transitions 33/34 (échec déjà connu avant ce travail).
 - Hors ligne : ouverture vérifiée avec une ambiance choisie.
-- Poids compressé : 847 Ko avant, environ 911 Ko après, surtout les trois polices. À réduire à l'étape 6.
+- Poids : voir l'étape 6.
+
+## Figma
+
+Bibliothèque « Foulée : bibliothèque et écrans » : 98 variables de couleur (14 par variante), 8 styles de texte, 3 familles de composants (logo, bouton, barre d'onglets) et l'accueil dans les sept variantes. Une collection par variante, car l'offre gratuite ne garantit pas plusieurs modes.
