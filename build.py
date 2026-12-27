@@ -61,22 +61,11 @@ import subprocess
 NODE_ENV = dict(os.environ, NODE_PATH=subprocess.check_output(['npm', 'root', '-g'], text=True).strip())
 os.makedirs(os.path.join(OUT, 'icons'), exist_ok=True)
 subprocess.run(['node', os.path.join(OUT, 'logo/render.js'), os.path.join(OUT, 'icons')], check=True, env=NODE_ENV)
-# Icônes allégées : dessin à plat, 128 couleurs suffisent
-try:
-    from PIL import Image
-    for f in os.listdir(os.path.join(OUT, 'icons')):
-        q = os.path.join(OUT, 'icons', f); im = Image.open(q)
-        im = im.convert('RGB').quantize(128, dither=0) if f.startswith(('apple', 'maskable')) else im.convert('RGBA').quantize(128, method=2, dither=0)
-        im.save(q, optimize=True)
-except ImportError:
-    print('Pillow absent : icônes non allégées')
-
 man = {"name": "Foulée", "short_name": "Foulée", "categories": ["fitness", "sports"], "lang": "fr", "start_url": "./", "scope": "./",
        "display": "standalone", "orientation": "portrait", "background_color": BG, "theme_color": BG,
        "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
                  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-                 {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-                 {"src": "icons/mono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome"}]}
+                 {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
 open(os.path.join(OUT, 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps(man, ensure_ascii=False, indent=1))
 
 ver = hashlib.sha256(html.encode()).hexdigest()[:10]

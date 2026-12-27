@@ -9,6 +9,8 @@ Version contrôlée : celle de ce dépôt, comparée à la version en ligne (`ma
 | Commandes (boutons, champs, liens) sur 13 écrans | 538 avant, aucune perdue. Un libellé change (l'écusson du profil, nommé pour les lecteurs d'écran) |
 | Texte des écrans | identique sur 12 écrans ; Réglages gagne le choix d'ambiance |
 | Données enregistrées après ouverture | identiques, hors horodatages créés par la démo |
+| Ouverture (Foulée), 6 instants comparés | identique au pixel près |
+| Logo et icônes | fichiers identiques |
 | Hors ligne (Couloir, avec ses polices) | fonctionne, aucune erreur |
 
 ## Tests

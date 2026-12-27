@@ -1,6 +1,6 @@
 # Étape 2 : identité, trois pistes de logo et trois directions
 
-Statut : **validé. Logo « Les foulées », et les trois directions gardées comme ambiances.**
+Statut : **validé. Logo d'origine conservé, et les trois directions gardées comme ambiances.**
 
 Les maquettes montrent le même contenu aux mêmes places que l'application actuelle. Chiffres fictifs. Images dans `directions/`.
 
@@ -27,4 +27,4 @@ Contrastes du texte principal, du texte secondaire et des boutons vérifiés au 
 
 ## Décision
 
-Les trois directions sont gardées, avec l'ambiance d'origine, sur un socle commun. Voir `3-socle.md`. Logo choisi : **Les foulées** (sources SVG dans `logo/`).
+Les trois directions sont gardées, avec l'ambiance d'origine, sur un socle commun. Voir `3-socle.md`. « Les foulées » a été essayé puis écarté : le logo et l'ouverture d'origine sont conservés.

@@ -2,15 +2,15 @@
 
 ## 4. Construction
 
-- **Logo « Les foulées »** partout : ouverture, en-tête, icônes de l'écran d'accueil, version masquable et version monochrome. Sources : `logo/*.svg`, fabriquées par `logo/mark.js` et `logo/render.js`.
+- **Logo et icônes** : ceux d'origine, inchangés. Le badge de l'en-tête prend les couleurs de l'ambiance.
 - **Graphiques** : les trois couleurs de série de chaque nouvelle ambiance ont été passées au validateur (clarté, saturation, daltonisme, contraste). Quatre jeux échouaient (Frontale clair et sombre, Relief clair et sombre) et un sortait de la plage de clarté (Couloir sombre). Tous sont recalés et passent. La palette d'origine de Foulée n'a pas été touchée.
-- **Manifeste** : catégories et icône monochrome ajoutées. Adresse et identité de l'application inchangées, pour que l'installation existante se mette à jour.
+- **Manifeste** : catégories ajoutées. Adresse et identité de l'application inchangées, pour que l'installation existante se mette à jour.
 
 ## 5. Mouvement
 
 | Moment | Effet | Durée |
 | --- | --- | --- |
-| Ouverture | les trois bonds se posent l'un après l'autre en relief, puis la caméra passe sous le dernier | 1,3 s, un appui l'abrège |
+| Ouverture | celle d'origine, inchangée ; elle prend les couleurs de l'ambiance | 1,3 s, un appui l'abrège |
 | Changer d'ambiance | un voile à la forme du décor : faisceau, couloirs, courbes de niveau, hexagone | 0,7 s, aucun appui bloqué |
 | Programme créé ou modifié | la carte du parcours se dessine en points d'après sa vraie forme, puis apparaît | 1,7 s, un appui montre tout |
 | Séance du jour recalculée | le nouveau titre se dessine de la même façon | 0,8 s |
@@ -30,5 +30,4 @@
 | **Maintenant** | **441 Ko** |
 
 - Images du coureur et polices sorties du fichier, chargées à la demande et gardées hors ligne. Code et styles compactés à la fabrication (`build.py`).
-- Icônes : 600 Ko avant, 19 Ko après.
 - Application utilisable, navigateur de bureau ralenti 4 fois, profil vide, comparée à la version en ligne : voir `5-verification.md`.
