@@ -46,3 +46,13 @@ Fluidité, processeur ralenti 4 fois et sans carte graphique, une seule mesure p
 | Clair ou sombre | 40 | 37 |
 
 L'ouverture d'un rapport était déjà lourde sans l'effet : c'est la construction de la page qui coûte. À alléger à l'étape 6, avec la scène d'arrivée.
+
+## Bannière de niveau redessinée
+
+Retour d'usage : la bannière ne convenait toujours pas. Elle est redessinée, pas retouchée (`captures/banniere-avant-apres.webp`, avant à gauche, après à droite).
+
+- Un seul écusson, celui du rang de vitesse, plus grand et posé en avant de la plaque. L'écusson de constance, illisible à cette taille, reste sur la page Rang et dans la description lue par les lecteurs d'écran.
+- La plaque prend la matière de l'ambiance, claire ou sombre. Le métal du rang colore le contour et la tranche.
+- Le niveau devient « Niv. 12 » avec une barre d'XP, à la place de l'hexagone et de son arc.
+- Deux lignes communes : rang et série, puis niveau et « sem. ».
+- La bannière se resserre d'elle-même quand la place manque : 200 cas vérifiés, de 320 à 440 px.
