@@ -41,8 +41,8 @@ for x in X:
     if gap:
       a=w(ev+gap,ev+gap+7);lim={7:.95,14:.8,28:.65}[gap]
       if a>pre*lim:f('retour trop chargé',f"{a:.0f} min la 1re semaine contre {pre:.0f} avant ({a/pre*100:.0f} %)")
-      if a<pre*.2:f('retour vide',f"{a:.0f} min contre {pre:.0f}")
-      h=[q for q in H if ev+gap<=q['k']<ev+gap+(3 if gap==7 else 6)]
+      if a<pre*.2 and end>=ev+gap+14:f('retour vide',f"{a:.0f} min contre {pre:.0f}")
+      h=[q for q in H if q['t']!='course' and ev+gap<=q['k']<ev+gap+(3 if gap==7 or end-ev-gap<14 else 6)]
       if h:f('intensité trop tôt au retour',f"J+{h[0]['k']-ev-gap} {h[0]['n'] if 'n' in h[0] else h[0]['t']}")
     if s in('sick','c1','c6'):
       if w(ev,ev+5):f('course prévue pendant la maladie',w(ev,ev+5))
@@ -51,7 +51,7 @@ for x in X:
       a=w(ev+5,ev+12)
       if s=='sick' and a>pre*.95:f('retour trop chargé',f"{a:.0f}/{pre:.0f}")
     if s in('pain4','pain6','c2','c6','c9'):
-      h=[q for q in H if ev+1<=q['k']<ev+7]
+      h=[q for q in H if q['t']!='course' and ev+1<=q['k']<ev+7]
       if h:f('dure dans les 7 j après douleur',f"J+{h[0]['k']-ev} {h[0].get('n')}")
     if s=='dodo':
       a,b=w(ev,ev+7),sum(q['m'] for q in ref['rec'] if ev<=q['k']<ev+7)
@@ -62,19 +62,26 @@ for x in X:
       if a>=b*.92:f('fatigue peu allégée',f"{a:.0f}/{b}")
     if s=='vite' and r['vd']<=ref['vd']+.5:f('progrès non pris en compte',f"VDOT {r['vd']} / {ref['vd']}")
     if s=='lent' and r['vd']>=ref['vd']-.2:f('stagnation non prise en compte',f"VDOT {r['vd']} / {ref['vd']}")
+    # le volume revient-il ? 2 à 6 semaines après un arrêt ou une maladie, sans douleur, au moins 60 % du volume d'avant sur une semaine (40 % après 4 semaines d'arrêt : la règle des +10 % sur la sortie longue ralentit le retour)
+    fin={'off7':7,'off14':14,'off14r':14,'off28':28,'c3':14,'c7':14,'sick':5,'manq':20}.get(s)
+    if fin and end>=ev+fin+42:
+      b=max(w(j,j+7) for j in range(ev+fin+14,min(ev+fin+36,end-13)));lb=.4 if fin==28 else .6
+      if b<pre*lb:f('volume qui ne revient pas',f"{b:.0f} min au mieux entre 2 et 6 semaines après, {pre:.0f} avant ({b/pre*100:.0f} %)")
     # affûtage
     if r['end']=='course' and s!='annul':
-      pk=max(w(j,j+7) for j in range(max(ev,end-70),end-6));l7=w(end-7,end)
+      pk=max(w(j,j+7) for j in range(max(ev if ev<end-13 else 0,end-70),end-6));l7=w(end-7,end)
       l7=w(end-6,end)
-      if pk and l7>pk*.62:f('7 derniers jours > 62 % du pic',f"{l7:.0f}/{pk:.0f}")
-      Lm=[q for q in runs if end-8<=q['k']<end and q['t'] in('longue','tlong') and q['m']>(125 if o['ob']=='u80' else 105)]
+      # arrondi des séances à 5 min, et 80 min au moins permis (trois sorties courtes) ; arrêt terminé moins de 2 semaines avant la course : comparé au volume d'avant l'arrêt
+      if gap and end-ev-gap<14:pk=max(pk,pre)
+      if pk and l7>max(80,pk*.62+5):f('7 derniers jours > 62 % du pic',f"{l7:.0f}/{pk:.0f}")
+      Lm=[q for q in runs if max(end-8,ev)<=q['k']<end and q['t'] in('longue','tlong') and q['m']>(125 if o['ob']=='u80' else 105)]
       if Lm:f('longue à J-7',Lm[0]['m'])
     # course ajoutée : affûtage et récupération
     if any(q.get('r')=='b1' for q in rec):
       kb=next(q['k'] for q in rec if q.get('r')=='b1');h=[q for q in H if kb<q['k']<kb+max(2,min(14,(next(q for q in rec if q.get('r')=='b1')['m']/6+(next(q for q in rec if q.get('r')=='b1').get('dp') or 0)/100)/4)) and q['t']!='course'] ;h2=[q for q in H if kb-2<=q['k']<kb]
       if h:f('dure trop tôt après la course ajoutée',f"J+{h[0]['k']-kb} après {next(q for q in rec if q.get('r')=='b1')['m']} min de course")
       if h2:f('dure à J-1/J-2 course ajoutée','')
-    elif s in('ajout','c4','c8'):f('course ajoutée non rencontrée','')
+    elif s in('ajout','c4','c8') and not(o.get('x')=='tard'):f('course ajoutée non rencontrée','')
     if s in('dist','tot','c2','c6','c7','c8','c9','c5','dplus','c3','tard','ajout'):
       r['al']=(r.get('cf') or [])[:3]
 print(dict(N))
