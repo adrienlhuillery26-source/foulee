@@ -2438,7 +2438,7 @@ const SINCE=[[0,'Je cours régulièrement'],[1,'Arrêt de 1 à 4 semaines'],[2,'
 const VSF=[.4,.55,.7,.85,1],VSN=['Très léger','Léger','Modéré','Presque habituel','Habituel'],ISN=['Endurance seule','Très doux','Normal','Soutenu','Intense'],ISO=[-2,-2,0,1,2];
 const VSD=['40 % de ton volume habituel','55 %','70 %','85 %','100 % de ton volume habituel'];
 const ISD=["Deux semaines d'endurance pure, puis séances de qualité faciles qui reviennent au niveau normal en un mois et demi.","Séances de qualité 2 paliers plus faciles, qui rejoignent le niveau normal en un mois.",'Séances de qualité au palier de ton niveau.',"Un palier au-dessus de ton niveau dès le départ.","Deux paliers au-dessus : pour coureurs confirmés, sans douleur ni blessure récente."];
-function startOf(cfg,prog){const since=clamp(+(cfg?.since)||0,0,3),vs=clamp(+(cfg?.vs)||(since?[5,3,2,1][since]:prog===1?4:5),1,5),is=clamp(+(cfg?.is)||(since?[3,2,1,1][since]:[3,2,3,4,4][prog??2]),1,5);return{since,vs,is,vf:VSF[vs-1]}}
+function startOf(cfg,prog){const since=clamp(+(cfg?.since)||0,0,3),vs=clamp(+(cfg?.vs)||(since?[5,3,2,1][since]:prog===1?4:5),1,5),is=clamp(+(cfg?.is)||(since?[3,2,1,1][since]:[3,2,3,4,4][prog??2]),1,5);/* programme reconstruit après une coupure : même part du volume habituel que la semaine de reprise d'un programme continué */const rep=+cfg?.rep||0;return{since,vs,is,rep,vf:rep>=8&&!cfg.vs?(rep>=21?.5:rep>=14?.6:.7):VSF[vs-1]}}
 function canRunOf(p,logs,Z){const lr=logs.filter(l=>isRun(l)&&daysAgo(l.date)<=60&&daysAgo(l.date)>=0&&l.done!=='non'&&!['course'].includes(l.type)).reduce((a,l)=>Math.max(a,estDist(l,Z)),0);
  const d=p.canRun??(p.longest||null);return d==null&&!lr?null:Math.max(d||0,lr)}
 function prefScore(t,m){let s=0;for(const k of m.p.likes||[])if(LIKEMAP[k]?.includes(t))s+=1;for(const k of m.p.dislikes||[])if(LIKEMAP[k]?.includes(t))s-=1.5;const a=m.adh[t];if(a&&a.n>=3)s+=(a.ok/a.n-.75)*2;if(m.lowMotiv)s*=2;return s}
@@ -2883,6 +2883,7 @@ function makePlan(m,keep){
   if(i===cur)syncPast(wObj);weeks.push(wObj)}
  const endD=addD(ws0,W*7-1);
  const put=s=>{const w=weeks[Math.floor(diffD(ws0,s.date)/7)];if(!w||w.frozen||s.date<start)return;const i=w.ses.findIndex(x=>x.date===s.date);if(i>=0){if(w.ses[i].t==='course')return;w.ses[i]=s}else w.ses.push(s)};
+ if(ST.since>=1&&!cfg.is&&!m.runwalk)for(const w of weeks){if(w.frozen||w.start>addD(start,6))continue;for(const s of w.ses)if(s.key&&TY[s.t]?.hard&&s.t!=='course'&&s.date<addD(start,7)){s.t='footing';for(const k of['key','qc','iMax','rap','gpMax','dp','vf','mp'])delete s[k];s.min=Math.min(s.min||35,35);s.note="Reprise après une coupure : première semaine sans intensité"}}
  // courses de la période : chacune selon sa priorité et sa difficulté (km-effort = km + D+/100)
  const isA=r=>r.prio==='A'||r.id===g.race?.id,conf=[],RC=[];
  for(const r of [...state.races].sort((a,b)=>a.date<b.date?-1:1)){if(r.date<start||r.date>endD)continue;
@@ -4646,7 +4647,7 @@ function missInfo(){const P=M?.plan,cfg=state.plan;if(!P||!cfg||P.cur<0)return n
  const lr=M.logs.filter(l=>isRun(l)&&l.date<=t0).at(-1),fr=[lr?.date||'',addD(P.start,-1),cfg.missAck||''].sort().at(-1),gap=diffD(fr,t0);
  return ms.length>=4||(gap>=8&&ms.length>=2)?{n:ms.length,tot:L.length,gap:lr?diffD(lr.date,t0):null}:null}
 const missBanner=()=>{const x=missInfo();return x?`<div class="warn"><b>${plur(x.n,'séance manquée','séances manquées')} ces deux dernières semaines.</b> ${M.painPause||M.hurt?"Si c'est à cause d'une douleur, c'était le bon choix. ":''}Elles ne sont pas à refaire. Tu peux continuer, reconstruire le programme à partir d'aujourd'hui ou changer d'objectif. <button type="button" class="link" data-miss="open">Choisir</button></div>`:''};
-function missCfg(){const c=state.plan,g=M.goal,x=missInfo()||{},gp=x.gap||0,n={...c,start:today(),created:today(),since:gp>=60?3:gp>=28?2:gp>=7?1:0};for(const k of['vs','is','snap','edits','spPick','spOff','missAck','vadj','warn'])delete n[k];
+function missCfg(){const c=state.plan,g=M.goal,x=missInfo()||{},gp=x.gap||0,n={...c,start:today(),created:today(),since:gp>=60?3:gp>=28?2:gp>=7?1:0,...(gp>=8?{rep:Math.min(gp,365)}:{})};if(gp<8)delete n.rep;for(const k of['vs','is','snap','edits','spPick','spOff','missAck','vadj','warn'])delete n[k];
  if(c.kind!=='race'){n.date=g.date&&diffD(today(),g.date)>=7?g.date:null;if(!n.date)return null}return !g.date||diffD(today(),g.date)>=7?n:null}
 function missDlg(){const x=missInfo();if(!x)return;const nc=missCfg();
  openDlg('Reprendre le fil',`<p>${plur(x.n,'séance prévue','séances prévues')} sur ${x.tot} sans séance notée. Si tu as couru sans noter, <button type="button" class="link" data-log="new">note tes séances</button> d'abord.</p>
