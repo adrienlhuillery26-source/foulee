@@ -2820,8 +2820,9 @@ function makePlan(m,keep){
   // trail : une séance de descente toutes les 2 semaines environ (3 en bloc spécifique avec une seule séance dure), jamais en semaine allégée ni la dernière semaine avant l'affûtage :
   // elle protège les quadriceps des courbatures pendant plusieurs semaines (Bontemps et al., 2020). Course vallonnée sur route : des côtes, au même rythme.
   if(q&&kind==='load'&&lvl>=1&&i>=(p.inj?6:1)&&relief&&(ph==='base'||ph==='dev'||(ph==='spec'&&sg.kB>taperW))){
-   if(tr){if(i-lastDs>=(q===1&&(ph==='spec'||(thM&&thM!=='desc'))?3:2)){qt[q-1]='descent';lastDs=i}}
+   if(tr){if(i-lastDs>=(q===1&&(ph==='spec'||(thM&&thM!=='desc'))?3:2)){if(!qt.includes('descent'))qt[q-1]='descent';lastDs=i}}
    else if(gS.dist>0&&(gS.dplus||0)/gS.dist>=8&&ph!=='dev'){if(!qt.includes('hills')&&i-lastHl>=(q===1?thM&&thM!=='force'?4:3:2))qt[q-1]='hills';if(qt.includes('hills'))lastHl=i}}
+  if(q>1&&qt[1]===qt[0]){const V=tr?['climb','seuil','subT']:['seuil','subT','hills'];qt[1]=V.find(t=>t!==qt[0]&&!(p.inj&&i<6&&t==='hills')&&!(t==='climb'&&(!relief||(p.inj&&i<3))))||'subT'}
   if(qt.includes('specific'))nSp++;for(const t of qt)vkN[t]=(vkN[t]??-1)+1;if(vf==='spe')vkN.lg=(vkN.lg??-1)+1;const vk={...vkN};
   const ses=[];
   for(const d of days){const date=addD(ws,d);if(date<start)continue;
