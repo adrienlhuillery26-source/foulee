@@ -2887,9 +2887,10 @@ function makePlan(m,keep){
  // courses de la période : chacune selon sa priorité et sa difficulté (km-effort = km + D+/100)
  const isA=r=>r.prio==='A'||r.id===g.race?.id,conf=[],RC=[];
  for(const r of [...state.races].sort((a,b)=>a.date<b.date?-1:1)){if(r.date<start||r.date>endD)continue;
-  const w=weeks[Math.floor(diffD(ws0,r.date)/7)];if(!w||w.frozen)continue;
+  const w=weeks[Math.floor(diffD(ws0,r.date)/7)];if(!w)continue;const rkB=r.dist+r.dplus/100,rmB=(r.result||(r.kind==='trail'?m.tr.predict(rkB):raceT(m.vd,rkB*1000)*60))/60,rcB=recRace(r,rmB);
+  if(w.frozen){/* course passée : ses jours faciles restent dans la semaine suivante */const A=isA(r),F=effP(r)==='F',n=F?Math.min(14,Math.ceil(rcB*1.25)):A||isPB(r)?rcB:Math.max(1,Math.ceil(rcB/2));if(!w.ses.some(s=>s.t==='course'&&s.date===r.date))continue;for(let k=1;k<=n;k++){const d=addD(r.date,k),s=findS(weeks.filter(x=>!x.frozen),d);if(!s||s.t==='course'||s.t==='force')continue;const lg=s.t==='longue'||s.t==='tlong';s.t=k<=Math.ceil(n/3)?'recup':'footing';s.min=Math.min(s.min||30,k<=1?25:lg&&k>n/2?60:40);for(const q of['key','am','qc','iMax','gpMax','vf','mp','dp','rl'])delete s[q];s.note='Récupération après '+r.name}continue}
   w.ses=w.ses.filter(s=>s.date!==r.date);w.ses.push({date:r.date,t:'course',race:r,key:1});
-  const rk=r.dist+r.dplus/100,A=isA(r),B=isPB(r),FD=effP(r)==='F',nrec=FD?Math.min(14,Math.ceil(recDays(rk)*1.25)):A||B?recDays(rk):Math.max(1,Math.ceil(recDays(rk)/2));
+  const rk=r.dist+r.dplus/100,A=isA(r),B=isPB(r),FD=effP(r)==='F',nrec=FD?Math.min(14,Math.ceil(rcB*1.25)):A||B?rcB:Math.max(1,Math.ceil(rcB/2));
   RC.push({id:r.id,A,nrec,rk,fin:r.id===g.race?.id});
   const actD=[1,2].map(k=>addD(r.date,-k)).find(x=>days.includes(dowOf(x)));if((A||B)&&actD){const am=m.runwalk&&(m.rung.footing?.r||0)<RW.length-1?10:20;put({date:actD,t:'footing',min:am,act:1,note:`Activation : ${am} min faciles et 4 lignes droites`})}
   if(A||FD)for(let k=2;k<=(rk>=20?3:2);k++){const s2=findS(weeks,addD(r.date,-k));if(s2&&s2.t!=='footing'&&s2.t!=='course'&&s2.t!=='force'){s2.t='footing';s2.min=Math.min(s2.min||30,35);delete s2.key;delete s2.am;s2.note='Fraîcheur avant '+r.name}}
@@ -3176,6 +3177,8 @@ function placeStrength(weeks,m,cfg,c,pre){let adP=false;const nW=clamp(cfg.stren
 // règle d'XP « seules les sorties prévues rapportent » : mise en ligne le 17/12/2026 à 21 h 24 UTC ; l'identifiant d'une séance porte son heure de création
 const XPR=1797542648000,xpOld=l=>{const m=/^([0-9a-z]{7,9})[0-9a-z]{5}$/.exec(String(l.id||''));if(!m)return false;const t=parseInt(m[1],36);return t>1.5e12&&t<XPR};
 const recDays=k=>clamp(Math.ceil((k||5)/3),2,14);
+// une course lente ou très vallonnée fatigue plus que sa distance : au moins 1 jour facile par tranche de 25 min d'effort (usage)
+const recRace=(r,mn)=>Math.max(recDays(r.dist+(r.dplus||0)/100),clamp(Math.ceil((mn||0)/25),2,14));
 const PHN={base:'Développement général',spec:'Préparation spécifique',affut:'Affûtage',dev:'Développement'};
 const KINDL={recup:'semaine allégée',reprise:'semaine de reprise',postrace:'récupération de course'};
 // dernière course réalisée (journal ou liste de courses) et jours de récupération qui en découlent
