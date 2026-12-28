@@ -1,0 +1,14 @@
+// Banc du moteur : ouvre source/app.html dans Chromium (date figée, stockage local simulé) et donne accès au vrai code (makePlan, build, predictRace…)
+const fs=require('fs'),path=require('path'),http=require('http');
+let chromium;for(const m of['playwright','@playwright/test','/opt/node-tools/node_modules/playwright'])try{chromium=require(m).chromium;break}catch(e){}
+if(!chromium)throw new Error('Playwright est nécessaire : npm i -D playwright && npx playwright install chromium');
+const RACINE=path.join(__dirname,'..','..'),D0=process.env.D0||'2026-12-28';
+const ad=(n,base=D0)=>{const d=new Date(base+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+// la copie de test est l'appli lisible, plus une seule ligne : window.__X exécute une expression dans le vrai programme
+function html(){const s=fs.readFileSync(process.env.APPLI||path.join(RACINE,'source','app.html'),'utf8'),a='window.__F={today,';if(s.split(a).length!==2)throw new Error('accès de test introuvable');return s.replace(a,()=>'window.__X=s=>eval(s);\n'+a)}
+const ouvrir=async()=>{const h=html(),srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split(/[?#]/)[0]);if(u==='/'||u==='/source/app.html'){r.writeHead(200,{'content-type':'text/html; charset=utf-8'});return r.end(h)}const f=path.join(RACINE,path.normalize(u));if(!f.startsWith(RACINE)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200);r.end(fs.readFileSync(f))});
+ await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const b=await chromium.launch(),U=`http://127.0.0.1:${srv.address().port}/`;return{b,U,fermer:async()=>{await b.close();srv.close()}}};
+const L=d=>({'foulee.v1':{p:null,logs:[],races:[],plan:null,well:[],hist:[],sports:[],...d}});
+const prof=(o={})=>({v:2,name:'Test',age:34,sex:'f',exp:3,disc:'route',recs:{10:{t:2900,w:1}},vd0:41.5,km:30,canRun:15,prog:2,amb:1,spw:4,longest:15,dplus:0,str:0,days:[0,2,4,5],longDay:5,tWeek:60,tWeekend:100,terr:[],fc:190,fcr:58,inj:false,injNow:false,areas:[],sleep:7.5,stress:2,likes:[],dislikes:[],guide:'allure',motiv:['perf'],checks:[],refDate:ad(-28),...o});
+async function page({b,U},o={}){const ctx=await b.newContext({viewport:{width:1280,height:900},timezoneId:'Europe/Paris',serviceWorkers:'block'}),pg=await ctx.newPage();pg.errs=[];pg.on('pageerror',e=>pg.errs.push(e.message));await pg.addInitScript(t=>{window.__TODAY=t},D0);await pg.goto(U);await pg.evaluate(s=>{localStorage.clear();for(const[k,v]of Object.entries(s))localStorage.setItem(k,JSON.stringify(v))},o.local);await pg.goto(U+'#'+(o.hash||'jour'));await pg.reload();await pg.waitForFunction(()=>window.__F&&__F.state.mode!=='loading',null,{timeout:20000});await pg.waitForTimeout(400);return pg}
+module.exports={ad,D0,L,prof,page,ouvrir,fs,path,SORTIE:process.env.SORTIE||path.join(__dirname,'sortie')};
