@@ -8,4 +8,5 @@ module.exports=set=>{const C=[];const nv=['U','D','I','C','X'],ob=['base','k5','
  if(set==='abc')for(const o of['k10','semi','mar','tl','u80','u100'])for(const n of['D','I','C','X'])for(const k of[0,1,2,3]){const w=WK[o][1],R=[[{id:'b1',prio:'B',dist:10,w:Math.round(w*.4)},{id:'c1',prio:'C',dist:5,w:Math.round(w*.65)}],[{id:'b1',prio:'B',dist:21.1,w:w-4}],[{id:'a2',prio:'A',dist:10,w:Math.round(w*.5)}],[{id:'a2',prio:'A',dist:21.1,w:w+5},{id:'c1',prio:'C',dist:10,w:w-1}]][k];C.push({nv:n,ob:o,re:'val',nd:n==='D'?3:5,wk:w,dl:1,races:R,abc:k})}
  // un plan sur douze, réparti sur tous les profils : passage court
  if(set==='court')return module.exports('tout').filter((_,i)=>i%12===5);
+ if(set==='vision')for(const o of ob)for(const n of nv)for(const [nd,dl] of[[3,2],[5,2],[5,1]])for(const lt of['','loin','vite','durer'])C.push({nv:n,ob:o,re:'val',nd,wk:WK[o][dl],dl,lt});
  return C};
