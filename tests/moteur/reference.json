@@ -1,62 +1,30 @@
 {
  "tout": {
   "plans": 2520,
-  "sans_echec": 2022,
+  "sans_echec": 2519,
   "criteres": {
-   "P5_stagnation": 298,
-   "C3_qualite_absente": 50,
-   "V2_identique_suite": 36,
-   "N1_volume_niveau": 36,
-   "M1_trop_court": 33,
-   "C2_pic_trop_tot": 30,
-   "I1_intensite_sem": 27,
-   "P4_allegee_faible": 19,
-   "A1_7j_trop_charges": 9,
-   "T4_marche": 6,
-   "T3_montee": 6,
-   "A1_7j_trop_vides": 4,
-   "T9_hausse_Dplus": 4,
-   "T1_Dplus": 1,
-   "R2_alerte_questionnaire_seul": 1
+   "P5_stagnation": 1
   }
  },
  "age": {
   "plans": 200,
-  "sans_echec": 165,
-  "criteres": {
-   "NOPLAN": 35
-  }
+  "sans_echec": 200,
+  "criteres": {}
  },
  "bless": {
   "plans": 100,
-  "sans_echec": 81,
-  "criteres": {
-   "M1_trop_court": 10,
-   "V2_identique_suite": 5,
-   "C2_pic_trop_tot": 2,
-   "P5_stagnation": 1,
-   "V3_seance_dominante": 1,
-   "L2_longue_insuffisante": 1
-  }
+  "sans_echec": 100,
+  "criteres": {}
  },
  "prog": {
   "plans": 120,
-  "sans_echec": 111,
-  "criteres": {
-   "T8_enchainement": 6,
-   "V2_identique_suite": 5,
-   "T5_nutrition": 3,
-   "A2_2sem_trop_chargees": 2
-  }
+  "sans_echec": 120,
+  "criteres": {}
  },
  "abc": {
   "plans": 96,
-  "sans_echec": 83,
-  "criteres": {
-   "P4_allegee_faible": 9,
-   "M1_trop_court": 3,
-   "C3_qualite_absente": 1
-  }
+  "sans_echec": 96,
+  "criteres": {}
  },
  "court": {
   "plans": 210,
@@ -72,14 +40,22 @@
  },
  "vision": {
   "plans": 600,
-  "sans_echec": 388,
+  "sans_echec": 600,
+  "criteres": {}
+ },
+ "croise": {
+  "plans": 1600,
+  "sans_echec": 1568,
   "criteres": {
-   "P5_stagnation": 192,
-   "C2_pic_trop_tot": 17,
-   "V2_identique_suite": 12,
-   "P4_allegee_faible": 9,
-   "A1_7j_trop_charges": 3,
-   "N1_volume_niveau": 3
+   "P4_allegee_faible": 11,
+   "A2_2sem_trop_chargees": 6,
+   "T4_marche": 3,
+   "T2_descente": 3,
+   "C2_pic_trop_tot": 2,
+   "M1_trop_court": 2,
+   "C3_qualite_absente": 2,
+   "S1_specifique": 2,
+   "T3_montee": 1
   }
  }
 }
