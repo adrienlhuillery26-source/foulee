@@ -3007,7 +3007,7 @@ function keepOther(weeks,m,keep,start){const t0=today(),fl=start>t0?start:t0,acc
  for(const w of T){const b=B.weeks.find(x=>x.start===w.start);if(!b)continue;const nb=b.ses.map(x=>{const y={...x};delete y.w;return y}),o=weeks.filter(x=>x!==w).flatMap(x=>x.ses.filter(s=>s.date>=t0||s.t==='course').map(s=>({date:s.date,q:q(s),w:x,s})));
   if(nb.some(s=>q(s)&&o.some(z=>z.q&&Math.abs(diffD(z.date,s.date))<2&&!(s.t==='course'&&z.s.t==='course'))))continue;
   const pv=[...run,...o.filter(z=>z.date<w.start&&z.date>=addD(w.start,-31)&&z.s.t!=='course').map(z=>({date:z.date,d:du(z.s,z.w)}))];
-  if(pv.length&&nb.some(s=>{if(s.t==='course'||s.date<t0)return false;const v=pv.filter(x=>x.date>=addD(s.date,-30)).concat(nb.filter(x=>x.t!=='course'&&x.date<s.date).map(x=>({d:du(x,b)})));return v.length&&du(s,b)>Math.max(...v.map(x=>x.d))*1.1+(m.runwalk?8:5)}))continue;
+  if(pv.length&&nb.some(s=>{if(s.t==='course'||s.date<t0)return false;const v=pv.filter(x=>x.date>=addD(s.date,-30)).concat(nb.filter(x=>x.t!=='course'&&x.date<s.date).map(x=>({d:du(x,b)})));return v.length&&du(s,b)>Math.max(Math.max(...v.map(x=>x.d))*1.1,Math.max(...v.map(x=>x.d))+(m.runwalk?8:5))+.5}))continue;
   w.ses=nb;for(const k of['min','rmin','dpT','drop','lostN','lostM']){if(b[k]===undefined)delete w[k];else w[k]=b[k]}}}
 // Autres sports : un match ou une séance intense compte comme une séance dure. Pas de séance de qualité ni de sortie longue le même jour,
 // la veille, ni le lendemain d'un match (ou d'une séance intense le midi ou le soir) : deux jours durs d'affilée augmentent la fatigue
@@ -5375,7 +5375,7 @@ function planGuard(weeks,c){const{m,p,g,dOf,tot}=c,t0=today(),E=m.Z?.E||420,dur=
    // 3) nombre de séances dures
    {const nr=w.ses.filter(s=>s.t!=='course').length,Q=w.ses.filter(s=>catOf(s)==='Q'),mx=isRace?2:nr<=3?1:2;for(const s of Q.filter(s=>ed(w,s)).slice(0,Math.max(0,Q.length-mx))){s.t='footing';delete s.key;delete s.qc;delete s.iMax;delete s.rap;delete s.gpMax;s.min=Math.min(s.min||40,40)}}
    // 1) +10 % de la plus longue des 30 jours
-   const A0=all(w);for(const s of w.ses){if(!ed(w,s))continue;const lo=addD(s.date,-30);let win=A0.filter(x=>x.date<s.date&&x.date>=lo);/* AN4-09 : la distance déclarée ne sert que tant qu'aucune sortie (notée ou prévue) n'existe sur 30 jours */const real=win.filter(x=>!x.ref);if(real.length)win=real;if(!win.length)continue;const lg=Math.max(...win.map(x=>x.dur));const lm=Math.max(lg*1.1+4,rwm&&!w.hold&&m.prog>0?lg+8:0);if(rE(s,w)>lm)shE(s,w,Math.floor(lm/(rlS(s)?RLF:1)))}
+   const A0=all(w);for(const s of w.ses){if(!ed(w,s))continue;const lo=addD(s.date,-30);let win=A0.filter(x=>x.date<s.date&&x.date>=lo);/* AN4-09 : la distance déclarée ne sert que tant qu'aucune sortie (notée ou prévue) n'existe sur 30 jours */const real=win.filter(x=>!x.ref);if(real.length)win=real;if(!win.length)continue;const lg=Math.max(...win.map(x=>x.dur));const lm=Math.max(lg*1.1,lg+5,rwm&&!w.hold&&m.prog>0?lg+8:0);if(rE(s,w)>lm)shE(s,w,Math.floor(lm/(rlS(s)?RLF:1)))}
    // 3) qualité ≤ 75 % de la sortie longue ; part de la sortie longue
    const Ls=w.ses.filter(s=>catOf(s)==='L');if(Ls.length){const Lm=Math.max(...Ls.map(s=>dur(s,w)));for(const s of w.ses)if(catOf(s)==='Q'&&ed(w,s)&&dur(s,w)>Lm*.75+4)short(s,w,Math.floor(Lm*.75+4))}
    if(!isRace&&w.phase!=='affut'&&w.kind==='load'){const rs=w.ses.filter(s=>s.t!=='course'&&dur(s,w)>0);if(rs.length>=3&&Ls.length){const cap=longCap(disc,dist,rs.length+(w.lostN||0));
