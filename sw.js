@@ -1,5 +1,5 @@
 // Foulée — cache hors ligne. La version change à chaque mise à jour de l'appli.
-const V='foulee-73ea7be367',CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'],MEDIA=['media/c4cfa6e2e0.woff2','media/4d65be9c2a.woff2','media/e08602f8d3.woff2','media/eba746a7b0.webp'];
+const V='foulee-c59a88fe9b',CORE=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'],MEDIA=['media/c4cfa6e2e0.woff2','media/4d65be9c2a.woff2','media/e08602f8d3.woff2','media/eba746a7b0.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all([c.addAll(CORE),
  // images et polices : leur nom change avec leur contenu, celles déjà sur le téléphone ne sont pas retéléchargées
  ...MEDIA.map(u=>caches.match(u).then(m=>m?c.put(u,m):c.add(u)))])).then(()=>self.skipWaiting()))});
