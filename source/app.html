@@ -2975,9 +2975,9 @@ function makePlan(m,keep){
   if(weeks[cur]&&!weeks[cur].frozen&&weeks[cur].kind==='reprise'&&weeks[cur].min)trim(weeks[cur],weeks[cur].min);
   if(!m._base)planGuard(weeks,{m,p,g,cur,start,ST,grow,qM,dOf,tot,v0:vol.v0??v0,vS:vol.vS,missOK,adh:adhR>0&&recent?Math.max(adhR*1.5,adhR+60):null});
   // sortie longue : durée prévue, durée conseillée et vraie cause de l'écart, pour chaque course préparée
-  if(!m._base)for(const t of TG){const gg=t.g,LG=longGoal(gg,m);if(!LG)continue;const rd=t.date,done=m.logs.filter(l=>isRun(l)&&l.type!=='course'&&l.date>=addD(today(),-70)).reduce((a,l)=>Math.max(a,l.dur||0),0),
+  if(!m._base)for(const t of TG){const gg=t.g,LG=longGoal(gg,m)||(hurt&&['race','time'].includes(gg.kind)&&gg.dist>=8&&!m.runwalk?lvl?60:50:0);if(!LG)continue;const rd=t.date,done=hurt?0:m.logs.filter(l=>isRun(l)&&l.type!=='course'&&l.date>=addD(today(),-70)).reduce((a,l)=>Math.max(a,l.dur||0),0),
     mx=Math.round(Math.max(done,0,...weeks.filter(w=>w.start<=rd).flatMap(w=>w.ses.filter(s=>catOf(s)==='L'&&s.date<rd).map(s=>s.fzd!=null?s.fzd/60:dOf(s,w)))));
-   if(mx>=LG*.85||conf.some(c=>c.cont&&c.id===(t.r?.id||null)))continue;const slot=longP>=5?p.tWeekend:p.tWeek,wL=Math.max(1,Math.round(diffD(today()>start?today():start,rd)/7)),pl=x=>fmtD(Math.round(x/5)*5*60),
+   if(mx>=LG*.9||conf.some(c=>c.cont&&c.id===(t.r?.id||null)))continue;const slot=longP>=5?p.tWeekend:p.tWeek,wL=Math.max(1,Math.round(diffD(today()>start?today():start,rd)/7)),pl=x=>fmtD(Math.round(x/5)*5*60),
     more=clamp(Math.ceil(Math.log(LG*.9/Math.max(25,mx))/Math.log(p.inj||m.prog===1?1.05:1.08)/.7),2,40),
     c=hurt||m.hurt||m.painPause?'la douleur signalée, qui freine volontairement la progression':m.prog===0?'le mode maintien, qui garde ton volume actuel':slot<=mx+7?`ton créneau du ${DAYL[longP].toLowerCase()} (${fmtD(slot*60)})`:v0<LG*2&&!m.runwalk?`ton volume de départ (${pl(v0)} par semaine) : il monte par petites étapes, et ${plur(wL,'semaine')} ne suffisent pas`:`le temps disponible : ${plur(wL,'semaine')} avant la course, avec une hausse de 10 % au plus par semaine`,
     sh=gg.disc==='trail'?'un trail plus court':gg.obj==='marathon'?'un semi':gg.obj==='semi'?'un 10 km':'un 5 km',
@@ -6306,7 +6306,7 @@ function qContra(q){const km=+q.km||0,lg=+q.longest||0,cr=+q.canRun||0;let msg='
 // Ce qui est établi : la charge doit monter peu à peu, et les coureurs débutants se blessent nettement plus par heure de course (Videbæk et al., 2015).
 function feasNeed(dist,km,L){const base=dist<=5?4:dist<=10?6:dist<=21.1?10:dist<=42.2?16:dist<=62?20:dist<=90?24:dist<=130?28:32;
  if(dist>62)return L>=25&&km>=60?Math.round(base*.6):L>=18&&km>=40?Math.round(base*.8):L>=12&&km>=25?base:Math.round(base*(L>=5?1.5:2));
- return L>=dist*.6&&km>=dist*.8?Math.ceil(base/2):L>=dist*.4?Math.round(base*.75):base}
+ return L>=dist*.7&&km>=dist*.8?Math.ceil(base/2):L>=dist*.4?Math.round(base*.75):base}
 // étapes conseillées avant un ultra : celles qui dépassent nettement ce que tu cours déjà, et pas encore faites
 const ULST=[[10,10,0,'un 10 km'],[21,21,0,'un semi-marathon'],[25,30,1,'un trail de 20 à 30 km'],[42,45,1,'un marathon ou un trail de 40 km'],[50,60,1,'un trail de 50 km'],[80,95,1,'un trail de 80 km']];
 function ultraSteps(g,L,done){return ULST.filter(([d,,tr])=>d<=g.dist*.67&&d>L*1.15&&!done(d*.95,d>=50?tr:0)).map(x=>x[3])}
