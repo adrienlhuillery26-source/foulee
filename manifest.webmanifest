@@ -1,6 +1,10 @@
 {
  "name": "Foulée",
  "short_name": "Foulée",
+ "categories": [
+  "fitness",
+  "sports"
+ ],
  "lang": "fr",
  "start_url": "./",
  "scope": "./",
@@ -8,6 +12,42 @@
  "orientation": "portrait",
  "background_color": "#080B18",
  "theme_color": "#080B18",
+ "description": "Coach de course à pied et de trail",
+ "shortcuts": [
+  {
+   "name": "Calendrier",
+   "url": "./#calendrier",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Programme",
+   "url": "./#programme",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Rang et quêtes",
+   "url": "./#rang",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
  "icons": [
   {
    "src": "icons/icon-192.png",

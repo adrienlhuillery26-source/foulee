@@ -28,30 +28,52 @@ reg = ("<script>/* iPhone installé : si la hauteur annoncée oublie la barre d'
 safe = ('<style>/* version téléphone : l\'en-tête passe sous la barre d\'état de l\'iPhone */'
         'header.top{padding-top:env(safe-area-inset-top,0px)}'
         'nav.tabs{bottom:calc(-1 * var(--sbfix,0px))}'
-        '.brand{display:inline-flex;align-items:center;gap:8px}.brand svg{width:34px;height:34px;flex:none}'
-        '@media(max-width:480px){.sync{display:none}.brand{gap:6px}.brand svg{width:30px;height:30px}}</style>\n')
+        '@media(max-width:480px){.sync{display:none}}</style>\n')
 assert src.count('</head>') == 1
-brand = '<a class="brand" href="#jour">Foulée</a>'
-assert src.count(brand) == 1
-live = subprocess.check_output(['node', '-e', "process.stdout.write(require(process.argv[1]).markLive('fl'))", os.path.join(OUT, 'logo/mark.js')], text=True)
-src = src.replace(brand, '<a class="brand" href="#jour">' + live.replace('role="img" aria-label="Foulée"', 'aria-hidden="true" focusable="false"') + 'Foulée</a>')
 html = src.replace(vp, vp + head).replace('</head>', safe + '</head>').replace('</body>', reg + '</body>')
+# Allègement : images et polices sorties du fichier (chargées à la demande, gardées hors ligne), code et styles compactés
+import re, base64, tempfile
+MED = os.path.join(OUT, 'media'); os.makedirs(MED, exist_ok=True); media = []
+def sortir(m):
+    data = base64.b64decode(m.group(2)); ext = {'image/webp': 'webp', 'font/woff2': 'woff2'}[m.group(1)]
+    f = hashlib.sha256(data).hexdigest()[:10] + '.' + ext
+    open(os.path.join(MED, f), 'wb').write(data)
+    if f not in media: media.append(f)
+    return 'media/' + f
+html = re.sub(r'data:(image/webp|font/woff2);base64,([A-Za-z0-9+/=]{3000,})', sortir, html)
+# polices demandées dès le début du chargement, avec la page
+html = html.replace(vp, vp + ''.join(f'\n<link rel="preload" as="font" type="font/woff2" href="media/{f}" crossorigin>' for f in media if f.endswith('.woff2')))
+for f in os.listdir(MED):
+    if f not in media: os.remove(os.path.join(MED, f))
+def compacter(code, ext):
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, 'a.' + ext); open(f, 'w', encoding='utf-8').write(code)
+        return subprocess.check_output(['npx', '--yes', 'esbuild@0.25.12', f, '--minify', '--charset=utf8', '--target=esnext', '--log-level=error'], text=True).strip()
+def bloc(m):
+    t, attrs, code = m.groups()
+    if len(code) < 2000: return m.group(0)
+    out = compacter(code, 'js' if t == 'script' else 'css')
+    assert '</' + t not in out
+    return f'<{t}{attrs}>{out}</{t}>'
+html = re.sub(r'<(script|style)([^>]*)>(.*?)</\1>', bloc, html, flags=re.S)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 
-# Icônes d'écran d'accueil (palette Nebula) : dessin dans logo/mark.js, rendu par logo/render.js
+# Icônes d'écran d'accueil : dessin dans logo/mark.js, rendu par logo/render.js
 import subprocess
 NODE_ENV = dict(os.environ, NODE_PATH=subprocess.check_output(['npm', 'root', '-g'], text=True).strip())
 os.makedirs(os.path.join(OUT, 'icons'), exist_ok=True)
 subprocess.run(['node', os.path.join(OUT, 'logo/render.js'), os.path.join(OUT, 'icons')], check=True, env=NODE_ENV)
-
-man = {"name": "Foulée", "short_name": "Foulée", "lang": "fr", "start_url": "./", "scope": "./",
+man = {"name": "Foulée", "short_name": "Foulée", "categories": ["fitness", "sports"], "lang": "fr", "start_url": "./", "scope": "./",
        "display": "standalone", "orientation": "portrait", "background_color": BG, "theme_color": BG,
+       "description": "Coach de course à pied et de trail",
+       "shortcuts": [{"name": n, "url": "./#" + u, "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
+                     for n, u in (("Calendrier", "calendrier"), ("Programme", "programme"), ("Rang et quêtes", "rang"))],
        "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
                  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
                  {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
 open(os.path.join(OUT, 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps(man, ensure_ascii=False, indent=1))
 
 ver = hashlib.sha256(html.encode()).hexdigest()[:10]
-sw = open(os.path.join(OUT, 'sw.tmpl.js'), encoding='utf-8').read().replace('__VER__', ver)
+sw = open(os.path.join(OUT, 'sw.tmpl.js'), encoding='utf-8').read().replace('__VER__', ver).replace('/*__MEDIA__*/', ','.join(f"'media/{f}'" for f in media))
 open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
 print('version', ver)
