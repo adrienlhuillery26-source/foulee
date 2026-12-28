@@ -2805,7 +2805,7 @@ function makePlan(m,keep){
   L=Math.max(25,Math.round(L/5)*5);v=Math.round(v/5)*5;
   if(kind==='load'&&ph!=='affut'&&pause&&addD(ws,6)<=pause.from)preLoad=v;
   // rando-course longue : trail de 38 km ou plus, une ou deux sorties entre 5 et 3 semaines avant la course
-  let rlM=0;if(tr&&gS.dist>=38&&['race','time'].includes(gS.kind)&&ph==='spec'&&kind==='load'&&lvl>=1&&m.prog>0&&!hurt&&!m.runwalk&&!holdOf(ws)&&!camp&&days.length>1&&(sg.kB===5||(sg.kB<=4&&sg.kB>=3&&lastRl<i-1))){
+  let rlM=0;if(tr&&gS.dist>=38&&['race','time'].includes(gS.kind)&&ph==='spec'&&kind==='load'&&lvl>=1&&(m.prog>0||gS.ke>=80)&&!hurt&&!m.runwalk&&!holdOf(ws)&&!camp&&days.length>1&&(sg.kB===5||(sg.kB<=4&&sg.kB>=3&&lastRl<i-1)||/* une autre course occupe les semaines habituelles : on l'avance */(sg.kB>=6&&sg.kB<=8&&lastRl<i-3&&state.races.some(r=>r.id!==sg.t.r?.id&&r.status!=='fait'&&r.date>=addD(ws,7)&&r.date<addD(ws,(sg.kB-2)*7))))){
    const T=m.tr.predict(gS.ke)/60,tg=(gS.dist>=80?clamp(T*.3,240,360):clamp(T*.55,180,240))*(sg.kB===3?1:.9);rlM=Math.floor(Math.min(tg,longDay>=5?p.tWeekend:p.tWeek,lastL*1.1/RLF)/5)*5;if(rlM<120||rlM<Math.min(L,v*longRatio(gS.obj,gS.disc,days.length))*.95)rlM=0;else lastRl=i}
   // week-end choc (au choix) : trail de 30 à 50 km, coureurs entraînés, 4 à 8 semaines avant ; jamais avec une douleur ou au retour d'un arrêt
   const chD=[longDay-1,longDay+1].find(d=>d>=0&&d<=6&&days.includes(d)),chN=clamp(+cfg.choc||0,0,3);let chW=0;
@@ -2818,7 +2818,7 @@ function makePlan(m,keep){
   if(lgLoad&&lvl>=1&&!m.runwalk&&!hurt&&!m.painRec&&!holdOf(ws)&&m.prog>0&&L>=50){const farM=!tr&&['semi','marathon'].includes(gS.obj)&&ph==='spec';
    if(!prevC&&i>0&&!(gS.obj==='marathon'&&ph==='spec'&&sg.kB===4)){
     if(farM){vf='spe';if(gS.obj==='marathon'&&lvl>=2&&!p.inj&&sg.kB>=3&&sg.kB<=7)mpW=[40,50,60][Math.min(2,nMp++)]}
-    else{const V=tr?(relief?['pw','desc','terr']:['fin']):relief?['val','fin']:['fin'],pf={endu:'terr',force:tr?'pw':'val',desc:'desc',seuil:'fin',allure:'fin'}[sg.th],x=V.includes(pf)?pf:V[nVf%V.length];if(!(p.inj&&i<6&&x!=='val')){vf=x;nVf++}}}
+    else{const V=tr?(relief?['pw','desc','terr']:['fin']):relief?['val','fin']:['fin'],pf={endu:'terr',force:tr?'pw':'val',desc:'desc',seuil:'fin',allure:'fin'}[sg.th],x=tr&&relief&&W<=14&&gS.ke>=100&&ph==='spec'?'pw':V.includes(pf)?pf:V[nVf%V.length];if(!(p.inj&&i<6&&x!=='val')){vf=x;nVf++}}}
    prevC=!!vf}else if(lgLoad)prevC=false;
   // les autres semaines : même durée et même effort facile, mais un contenu qui change et qui sert la course visée
   let ve='';if(lgLoad&&!vf&&!m.runwalk&&!hurt&&L>=45){const hr=gS.dist>0&&(gS.dplus||0)/gS.dist>=8,V=tr?(p.inj?['roul']:['roul','tech']):['semi','marathon'].includes(gS.obj)?(hr&&!p.inj?['val','reg','nat']:['reg','nat','cad']):(hr&&!p.inj?['val','nat','cad']:['nat','cad','reg']);ve=V[nVe++%V.length]}
@@ -2830,6 +2830,7 @@ function makePlan(m,keep){
   if(p.inj&&i<6)for(let k=0;k<qt.length;k++){const t=qt[k];if(['vo2','short','hills','vitesse','descent','fartlek'].includes(t)||(t==='climb'&&i<3)||(t==='specific'&&['5k','10k','forme'].includes(gS.obj)))qt[k]=(i+k)%2?'subT':'seuil'}
   // trail : une séance de descente toutes les 2 semaines environ (3 en bloc spécifique avec une seule séance dure), jamais en semaine allégée ni la dernière semaine avant l'affûtage :
   // elle protège les quadriceps des courbatures pendant plusieurs semaines (Bontemps et al., 2020). Course vallonnée sur route : des côtes, au même rythme.
+  if(tr&&gS.ke>=100&&W<=14&&q&&lvl>=1&&!p.inj&&!hurt&&m.prog>0&&!(p.age>=60)&&!camp){/* 30/30 une fois au début (VMA et vitesse), un seuil court la première semaine allégée */if(kind==='load'&&ph==='base'&&i===2)qt[0]='short';if(kind==='recup'&&ph==='base'&&!qt.includes('subT'))qt[0]='subT'}
   if(q&&kind==='load'&&lvl>=1&&i>=(p.inj?6:1)&&relief&&(ph==='base'||ph==='dev'||(ph==='spec'&&sg.kB>taperW))){
    if(tr){/* D− connu : une course qui descend bien plus qu'elle ne monte demande plus de descente, l'inverse en demande moins */const dmR=gS.race?.dmoins>0?gS.race.dmoins/Math.max(100,gS.dplus||0):1;if(i-lastDs>=(q===1&&(ph==='spec'||(thM&&thM!=='desc'))?3:2)-(dmR>=1.3&&ph==='spec'&&q===1?1:0)+(dmR<.5?2:0)){if(!qt.includes('descent'))qt[q-1]='descent';lastDs=i}}
    else if(gS.dist>0&&(gS.dplus||0)/gS.dist>=8&&ph!=='dev'){if(!qt.includes('hills')&&i-lastHl>=(q===1?thM&&thM!=='force'?4:3:2))qt[q-1]='hills';if(qt.includes('hills'))lastHl=i}}
