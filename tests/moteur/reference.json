@@ -1,17 +1,16 @@
 {
  "tout": {
   "plans": 2520,
-  "sans_echec": 1970,
+  "sans_echec": 2022,
   "criteres": {
    "P5_stagnation": 298,
-   "P4_allegee_faible": 65,
    "C3_qualite_absente": 50,
    "V2_identique_suite": 36,
    "N1_volume_niveau": 36,
    "M1_trop_court": 33,
    "C2_pic_trop_tot": 30,
    "I1_intensite_sem": 27,
-   "P2_hausse_semaine": 12,
+   "P4_allegee_faible": 19,
    "A1_7j_trop_charges": 9,
    "T4_marche": 6,
    "T3_montee": 6,
@@ -23,20 +22,17 @@
  },
  "age": {
   "plans": 200,
-  "sans_echec": 147,
+  "sans_echec": 165,
   "criteres": {
-   "NOPLAN": 35,
-   "P2_hausse_semaine": 18
+   "NOPLAN": 35
   }
  },
  "bless": {
   "plans": 100,
-  "sans_echec": 75,
+  "sans_echec": 81,
   "criteres": {
    "M1_trop_court": 10,
-   "P2_hausse_semaine": 9,
    "V2_identique_suite": 5,
-   "P4_allegee_faible": 3,
    "C2_pic_trop_tot": 2,
    "P5_stagnation": 1,
    "V3_seance_dominante": 1,
@@ -72,6 +68,18 @@
    "C2_pic_trop_tot": 7,
    "T9_hausse_Dplus": 1,
    "P4_allegee_faible": 1
+  }
+ },
+ "vision": {
+  "plans": 600,
+  "sans_echec": 388,
+  "criteres": {
+   "P5_stagnation": 192,
+   "C2_pic_trop_tot": 17,
+   "V2_identique_suite": 12,
+   "P4_allegee_faible": 9,
+   "A1_7j_trop_charges": 3,
+   "N1_volume_niveau": 3
   }
  }
 }
