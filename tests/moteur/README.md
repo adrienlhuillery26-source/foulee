@@ -5,7 +5,7 @@ Ces tests exécutent le vrai code de l'appli (`source/app.html`) dans Chromium :
 | Fichier | Rôle |
 |---|---|
 | `corrections.js` | une vérification au moins par correction du moteur |
-| `sim.js`, `cas.js` | profils de coureurs et plans générés (2 520 plans, plus 516 cas : âge, blessure, mode, courses A, B et C) |
+| `sim.js`, `cas.js` | profils de coureurs et plans générés (2 520 plans, plus 516 cas : âge, blessure, mode, courses A, B et C, et 600 avec un objectif à long terme) |
 | `controle_plans.py` | critères d'un plan, avec la semaine et la valeur fautive |
 | `adaptation.js`, `controle_adaptation.py` | coureurs suivis jour par jour, avec 26 imprévus (maladie, arrêt, douleur, course ajoutée…) |
 | `reference.json` | plans en échec connus, par critère : le total ne doit jamais monter |
@@ -14,6 +14,6 @@ Ces tests exécutent le vrai code de l'appli (`source/app.html`) dans Chromium :
 npm i -D playwright && npx playwright install chromium   # une seule fois
 python3 tests/moteur/lancer.py            # passage court
 python3 tests/moteur/lancer.py complet    # tout (compter 40 minutes, surtout les imprévus)
-python3 tests/moteur/lancer.py complet --plans   # les 3 036 plans seuls, environ 3 minutes
+python3 tests/moteur/lancer.py complet --plans   # les 3 636 plans seuls, environ 4 minutes
 APPLI=/chemin/ancienne.html node tests/moteur/corrections.js   # comparer avec une autre version
 ```
