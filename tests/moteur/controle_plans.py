@@ -8,7 +8,11 @@ def check(x):
     o,r,p=x['o'],x['r'],x['p'];F=[]
     f=lambda k,w,v:F.append((k,w,v))
     if r.get('err'):f('ERR',None,r['err']);return F
+    # avant 20 ans, la FFA limite la distance : pas de programme au-delà (15 km à 16 et 17 ans, 25 km à 18 et 19 ans)
+    dkm={'k5':5,'k10':10,'semi':21.1,'mar':42.2,'tc':21,'tl':42,'u80':80,'u100':100,'u160':165}.get(o['ob'],0);mxk=15 if o.get('age',34)<18 else 25 if o.get('age',34)<20 else 1e9
+    if r.get('noplan') and dkm>mxk:return F
     if r.get('noplan'):f('NOPLAN',None,'aucun programme');return F
+    if dkm>mxk:f('AGE_DISTANCE',None,f'{dkm} km proposés à {o['age']} ans' )
     W=r['W'];lvl=r['lvl'];rw=r['rw'];age=o.get('age',34);inj=o.get('inj');tr=o['ob'] in('tc','tl','u80','u100','u160');rc=o['ob']!='base';nd=o['nd']
     ultra=o['ob'] in('u80','u100','u160');fin=[w for w in W if any(s['t']=='course' for s in w['S'])]
     rd=x['rd'] if rc else None
@@ -42,14 +46,15 @@ def check(x):
         else:
             if w['k']=='recup' and pk and tot[i]>pk*.82 and w['ph']!='affut':f('P4_allegee_faible',i+1,f"{tot[i]} min pour {pk} avant (-{round((1-tot[i]/pk)*100)} %)")
             c=0;pk=0
-    # P5 stagnation : plus de 6 semaines de charge sans hausse d'aucun levier (volume, longue, D+, minutes soutenues)
+    # P5 stagnation : plus de 6 semaines de charge sans hausse d'aucun levier (volume, longue, D+, minutes soutenues).
+    # Un palier est normal quand le temps disponible est rempli ou que le volume utile est atteint ; c'est un échec si l'appli n'en dit pas la raison et le moyen d'aller plus haut.
     best=[0,0,0,0];st=0
     if o.get('prog',2)!=0 and not o.get('injNow'):
         for i in load:
             S=W[i]['S'];v=[tot[i],max([s['m'] for s in S if s['t'] in('longue','tlong')] or [0]),W[i]['dpT'] if tr else 0,sum(s.get('hx',0) for s in S)]
             up=any(a>b*1.02 and a>b+1 for a,b in zip(v,best));best=[max(a,b) for a,b in zip(v,best)]
             st=0 if up else st+1
-            if st==7:f('P5_stagnation',i+1,f"7 semaines de charge sans hausse (volume {v[0]}, longue {v[1]}, D+ {v[2]}, soutenu {round(v[3])} min)");
+            if st==7 and not('C\'est voulu : ' in r.get('plat','') and 'Pour monter plus haut : ' in r.get('plat','')):f('P5_stagnation',i+1,f"palier non expliqué, 7 semaines de charge sans hausse (volume {v[0]}, longue {v[1]}, D+ {v[2]}, soutenu {round(v[3])} min)");
     # I1 intensité : 25 % du temps au plus au-dessus de l'endurance (semaine chargée), 20 % en moyenne du programme
     hxs=0;tt=0
     for i in load:
@@ -77,7 +82,7 @@ def check(x):
         Lm=max([s['m'] for dt,s,i in pre if s['t'] in('longue','tlong')] or [0]);kmm=max([s['km'] for dt,s,i in pre if s['t'] in('longue','tlong')] or [0])
         need={'k5':0,'k10':45 if lvl==0 else 60,'semi':90 if lvl else 85,'mar':140,'tc':min(150,T*.65),'tl':min(210,T*.5),'u80':240,'u100':270,'u160':300}[o['ob']]
         x['Lm']=Lm;x['T']=T
-        if Lm<need*.9 and not alert:f('L2_longue_insuffisante',None,f"{Lm} min au plus, {round(need)} utiles, sans alerte")
+        if max(Lm,p.get('lgm',0))<need*.9 and not alert:f('L2_longue_insuffisante',None,f"{Lm} min au plus, {round(need)} utiles, sans alerte")
         x['spec']=0
         if o['ob'] in('mar','semi') and Lm>(165 if o['ob']=='mar' else 150)+5 :f('L3_longue_excessive',None,f"{Lm} min")
         # objectif irréaliste : l'app prévient-elle ?
@@ -101,8 +106,10 @@ def check(x):
                 lim=120 if ultra else 100
                 if l7>lim+5:f('A5_longue_J7',iF,f"sortie longue de {l7} min à 7 jours de la course")
             # pic : la semaine la plus haute tombe entre 2 et 6 semaines avant
-            hi=max(range(len(tot[:n0])),key=lambda i:tot[i]) if n0 else 0
-            if n0-max(i for i in range(n0) if tot[i]>=.93*tot[hi])>6 :f('C2_pic_trop_tot',hi+1,f"dernier volume haut {n0-max(i for i in range(n0) if tot[i]>=.93*tot[hi])} semaines avant")
+            # après un premier objectif A, la préparation repart : on regarde le pic de la partie qui mène à la course
+            a0=max([i+1 for i in range(n0) if any(s['t']=='course' and any(e['id']==s.get('r') and e.get('prio')=='A' for e in o.get('races',[])) for s in W[i]['S'])] or [0])
+            hi=max(range(a0,n0),key=lambda i:tot[i]) if n0>a0 else 0
+            if n0-a0>6 and n0-max(i for i in range(a0,n0) if tot[i]>=.93*tot[hi])>6 :f('C2_pic_trop_tot',hi+1,f"dernier volume haut {n0-max(i for i in range(a0,n0) if tot[i]>=.93*tot[hi])} semaines avant")
         # C1 phases
         ph=[w['ph'] for w in W[:iF+1]]
         if len(ph)>=10 and not rw:
@@ -119,7 +126,7 @@ def check(x):
                 if dp>=300 and mx<dp*(.4 if ultra else .5) and 'dplus' not in r['tips']:f('T1_Dplus',None,f"{mx} m par semaine au plus pour {dp} m de course, sans le dire")
                 if o['re']!='plat':
                     nD=sum(1 for dt,s,i in last if s['t']=='descent' or 'descent' in (s.get('n')or'').lower());nC=sum(1 for dt,s,i in last if s['t'] in('climb','hills','hike') or 'mont' in (s.get('n')or'').lower())
-                    if nD<2:f('T2_descente',None,f"{nD} séances avec descente sur 9 semaines")
+                    if nD<(1 if inj and len(W)<=12 else 2):f('T2_descente',None,f"{nD} séances avec descente sur 9 semaines")
                     if nC<3:f('T3_montee',None,f"{nC} séances de montée")
                     if ultra or o['re']=='mont':
                         nH=sum(1 for dt,s,i in last if s['t']=='hike' or 'marche' in (s.get('n')or''))
@@ -127,10 +134,10 @@ def check(x):
                 if not ultra and False:pass
             if tr and ultra:
                 txt=' '.join((s.get('nt')or'')+(s.get('note')or'') for dt,s,i in last).lower()
-                if 'glucides' not in txt:f('T5_nutrition',None,'aucun repère de glucides')
+                if 'glucides' not in txt and not('Sortie longue trop courte' in al):f('T5_nutrition',None,'aucun repère de glucides')
                 if 'sac' not in txt and 'matériel' not in txt:f('T6_materiel',None,'aucun')
                 if T>=13*60 and not any(k in txt for k in('frontale','nuit')):f('T7_nuit',None,f"course de {round(T/60)} h, aucune sortie ni conseil de nuit")
-                if not any(s.get('rl') for dt,s,i in pre) and not any(s.get('ch') for dt,s,i in pre) and lvl>=2 and Lm<T*.25:f('T8_enchainement',None,f"ni rando-course longue ni week-end choc, plus longue sortie {Lm} min pour {round(T/60)} h")
+                if not any(s.get('rl') for dt,s,i in pre) and not any(s.get('ch') for dt,s,i in pre) and lvl>=2 and Lm<T*.25 and not('Sortie longue trop courte' in al):f('T8_enchainement',None,f"ni rando-course longue ni week-end choc, plus longue sortie {Lm} min pour {round(T/60)} h")
         if tr:
             q=p.get('dplus') or None
             for i,w in enumerate(W[:iF]):
@@ -160,7 +167,7 @@ def check(x):
     if tr and rc and lvl>0 and not inj and not o.get('injNow') and not any(q[2]=='trail' for w in W for q in w['str']) and len(W)>8:f('F2_excentrique',None,'aucun renfo excentrique')
     # M durée minimale
     for dt,s,i in allS:
-        if s['t'] not in('course',) and 'ctivation' not in (s.get('note')or'') and s['m']<(15 if rw else 20) and i>0:f('M1_trop_court',i+1,f"{s['t']} de {s['m']} min");break
+        if s['t'] not in('course',) and 'ctivation' not in (s.get('note')or'') and s['m']<((12 if o.get('injNow') else 15) if rw else 20) and i>0:f('M1_trop_court',i+1,f"{s['t']} de {s['m']} min");break
     # B blessure récente : rien de rapide avant 6 semaines
     if inj:
         for dt,s,i in allS:

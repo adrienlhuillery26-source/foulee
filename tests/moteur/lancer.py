@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests du moteur d'entraînement (vrai code, dans Chromium).
   python3 lancer.py              corrections + 210 plans + 4 coureurs avec imprévus (environ 5 min)
-  python3 lancer.py complet      corrections + 2 520 plans + 516 plans particuliers + 600 plans avec objectif à long terme + 19 coureurs × 26 imprévus (environ 40 min)
+  python3 lancer.py complet      corrections + 2 520 plans + 516 plans particuliers + 1 600 plans croisés (âge × blessure × courses A/B/C × mode) + 600 plans avec objectif à long terme + 27 coureurs × 31 imprévus (environ 50 min)
   python3 lancer.py ... --plans  sans les coureurs avec imprévus
   python3 lancer.py ... --noter  enregistre les résultats comme nouvelle référence
 Échoue si une correction ne tient plus, ou si un critère compte plus de plans en échec que dans reference.json."""
@@ -15,7 +15,7 @@ def ensemble(cmds):
         if any([p.wait() for p in P]): sys.exit('un simulateur s\'est arrêté en erreur')
 ko = subprocess.run(['node', 'corrections.js']).returncode
 for f in glob.glob(SORTIE + '/*_[0-9].json') + glob.glob(SORTIE + '/ad/*.json'): os.remove(f)
-grp = ['tout', 'age', 'bless', 'prog', 'abc', 'vision'] if mode == 'complet' else ['court']
+grp = ['tout', 'age', 'bless', 'prog', 'abc', 'croise', 'vision'] if mode == 'complet' else ['court']
 ensemble([['node', 'sim.js', g, str(i), str(N)] for g in grp for i in range(N)])
 ref_f = 'reference.json'; ref = json.load(open(ref_f)) if os.path.exists(ref_f) else {}; res = {}
 for g in grp:

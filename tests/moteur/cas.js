@@ -9,4 +9,9 @@ module.exports=set=>{const C=[];const nv=['U','D','I','C','X'],ob=['base','k5','
  // un plan sur douze, réparti sur tous les profils : passage court
  if(set==='court')return module.exports('tout').filter((_,i)=>i%12===5);
  if(set==='vision')for(const o of ob)for(const n of nv)for(const [nd,dl] of[[3,2],[5,2],[5,1]])for(const lt of['','loin','vite','durer'])C.push({nv:n,ob:o,re:'val',nd,wk:WK[o][dl],dl,lt});
+ // tirage croisé, toujours le même : âge × blessure × courses A/B/C × niveau × objectif × relief × séances × délai × mode × objectif à long terme
+ if(set==='croise'){let s=20261228;const rd=()=>(s=(s*1103515245+12345)%2147483648)/2147483648,un=a=>a[Math.floor(rd()*a.length)];
+  while(C.length<1600){const n=un(nv),o=un(ob),dl=un([0,1,1,2]),w=WK[o][dl],bl=un(['','','inj','injNow']),k=un([0,1,2,3,4]),lt=un(['','','loin','vite','durer']),
+    R=o==='base'?[]:[[],[{id:'b1',prio:'B',dist:10,w:Math.round(w*.4)},{id:'c1',prio:'C',dist:5,w:Math.round(w*.65)}],[{id:'b1',prio:'B',dist:21.1,w:w-4}],[{id:'a2',prio:'A',dist:10,w:Math.round(w*.5)}],[{id:'b1',prio:'B',dist:10,w:Math.round(w*.35)},{id:'a2',prio:'A',dist:21.1,w:w+5},{id:'c1',prio:'C',dist:10,w:w-1}]][k].filter(r=>r.w>=2);
+   C.push({nv:n,ob:o,re:o==='base'?'plat':un(re),nd:un([2,3,4,5,6,7]),wk:w,dl,age:un([19,34,45,52,60,68,76]),...(bl?{inj:1}:{}),...(bl==='injNow'?{injNow:1}:{}),...(R.length?{races:R,abc:k}:{}),prog:un([0,1,2,2,2,3,4]),...(lt&&w>=24?{lt}:{})})}}
  return C};
