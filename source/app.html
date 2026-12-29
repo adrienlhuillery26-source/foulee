@@ -2765,7 +2765,7 @@ function makePlan(m,keep){
  const syncPast=w=>{const z=w&&!w.frozen?snap[w.start]:null,t0=today();if(!z||!Array.isArray(z.ses))return;for(const x of w.ses){if(x.date>=t0||x.t==='course')continue;const o=z.ses.find(y=>y.date===x.date&&y.t===x.t);if(!o)continue;for(const k of['min','qc','iMax','gpMax','rw','rx','am','rl','ld','fv','vf','mp'])if(o[k]!=null)x[k]=o[k];else delete x[k]}};
  // semaine d'il y a k semaines : part réellement courue du temps affiché
  const plOf=k=>{const w=weeks[cur-k];return w?w.ses.reduce((a,s)=>a+(s.t==='course'?0:(s.fzd!=null?s.fzd/60:s.min||[40,50,58,65][lvl])+(s.am||0)),0):0};
- const daysP=days,longP=longDay,relief=(p.terr||[]).some(x=>['cotes','sentiers','montagne'].includes(x)),holdOf=ws=>(m.painPause&&ws<=m.painTo)||(!!m.pb&&ws<m.pb.v0);let lastDs=-1,lastHl=-1,nSp=-1,lastRl=-9,lastCh=-9,nCh=0,prevC=false,nVf=0,nVe=0,nQ=0,nMp=0,campP=0,rwN=0;
+ const daysP=days,longP=longDay,relief=(p.terr||[]).some(x=>['cotes','sentiers','montagne'].includes(x)),holdOf=ws=>(m.painPause&&ws<=m.painTo)||(!!m.pb&&ws<m.pb.v0);let lastDs=-1,lastHl=-1,nSp=-1,lastRl=-9,lastCh=-9,nCh=0,prevC=false,nVf=0,nVe=0,nQ=0,nMp=0,campP=0,rwN=0,plN=0,plK=-1;
  // réglages en cours de route : volume et difficulté ; jamais à la hausse avec une douleur ou en course-marche
  const VA=cfg.vadj||{},up0=x=>x>0&&(hurt||m.painPause||m.painRec||m.runwalk)?0:x,vA0=up0(clamp(Math.round(+VA.v||0),-2,2)),dA0=up0(clamp(Math.round(+VA.d||0),-2,2));
  const perW=ws=>{if(!p.per?.length||m._noPer)return null;const K=[0,1,2,3,4,5,6].map(d=>{const x=addD(ws,d);return x>=start?perAt(p,x)?.k||null:null});if(!K.some(Boolean))return null;
@@ -2873,7 +2873,9 @@ function makePlan(m,keep){
   // 3) les footings : le reste du volume, au moins 30 min (25 en semaine allégée). S'il manque du temps, on raccourcit la qualité, puis la sortie longue, qui reste la plus longue.
   const riB=hurt?Math.min(0,ISO[ST.is-1]):lvl<1?Math.min(ISO[ST.is-1],0):lvl<2?Math.min(ISO[ST.is-1],1):ISO[ST.is-1],ri=(riB<0?Math.min(0,riB+Math.floor(Math.max(0,i-(ST.is===1?2:0))/2)):riB)+(dA>0&&lvl<1?0:dA)+(W>=24&&lvl>=1&&!p.inj&&!hurt&&m.prog>=2&&kind==='load'&&ph!=='affut'&&LT!=='durer'&&(LT==='vite'?i-cur>=8:i-cur>=12&&peak<v0*1.35)?Math.min(LT==='vite'?3:2,Math.floor((i-cur)/(LT==='vite'?8:12))):0);
   const spP=spOf(i),sp0=cur>=0&&cur<W&&SG[cur].k===sg.k?spOf(cur):0,pjW=hurt?0:AF>=0?PR.pj*(1+.5*AF):PR.pj*(1+AF);
-  const wk0={i,ahead:i-cur,phase:ph,kind,min:v,L,g:gS,ri,spP,sp0,pj:pjW,spI:nSp,vk,dA},slotOf=s=>dowOf(s.date)>=5?p.tWeekend:p.tWeek;
+  if(sg.k!==plK){plK=sg.k;plN=0}if(kind==='load'&&ph!=='affut'&&i>2&&v>=pkOf(sg.t)*.95)plN++;
+  const plU=plN>3&&lvl>=1&&!p.inj&&!hurt&&!m.hurt&&!m.painPause&&!m.painRec&&!(p.age>=60)&&m.prog>=2&&LT!=='durer'&&AF>-.25&&i>=cur&&['load','recup'].includes(kind)&&ph!=='affut'&&dA>=0?Math.min(2,Math.floor((plN-1)/3)):0;
+  const wk0={i,ahead:i-cur,phase:ph,kind,min:v,L,g:gS,ri:Math.max(ri,Math.min(3,ri+plU)),spP,sp0,pj:pjW,spI:nSp,vk,dA},slotOf=s=>dowOf(s.date)>=5?p.tWeekend:p.tWeek;
   const lgS=ses.find(s=>(s.t==='longue'||s.t==='tlong')&&s.min),qS=ses.filter(s=>s.key&&s!==lgS&&TY[s.t]?.hard);
   const lgDur=()=>{if(!lgS)return 0;try{return Math.min(lgS.min,build(lgS.t,m,{min:lgS.min,dp:lgS.dp,rl:lgS.rl,time:slotOf(lgS),wk:wk0}).dur/60)}catch(e){return lgS.min}};
   const qX=s=>{try{return build(s.t,m,{qc:s.qc,iMax:s.iMax,time:slotOf(s),wk:wk0})}catch(e){return null}},qDur=s=>(qX(s)?.dur||0)/60||Math.min(qMin,s.qc||qMin);
