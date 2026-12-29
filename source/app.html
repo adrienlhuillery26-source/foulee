@@ -2691,17 +2691,23 @@ function makePlan(m,keep){
  const missOK=!hurt&&!m.hurt&&!m.painPause&&!m.pb&&!m.fat?.lighten,vB0=(()=>{const L=state.logs.filter(l=>isRun(l)&&l.done!=='non'&&l.date>=addD(ws0,-28)&&l.date<ws0);/* volume mesuré s'il y a assez de séances, sinon volume déclaré */return L.length>=Math.max(3,days.length*2)?L.reduce((x,l)=>x+(l.dur||0),0)/4:(p.km||0)*(m.Z?.E||420)/60*.97})(),
   vKeep=(()=>{const c0=Math.floor(diffD(ws0,today())/7);if(!missOK||m._base||c0<1)return 0;let pl=0,rn=0;for(let k=1;k<=Math.min(3,c0);k++){const a=addD(ws0,(c0-k)*7),z=cfg.snap?.[a];if(!z||!Array.isArray(z.ses))return 0;pl+=z.ses.reduce((x,s)=>x+(s.t==='course'?0:s.fzd!=null?s.fzd/60:s.min||45),0);rn+=state.logs.filter(l=>isRun(l)&&l.type!=='course'&&l.done!=='non'&&l.date>=a&&l.date<addD(a,7)).reduce((x,l)=>x+(l.dur||0),0)}
    const D=[...new Set(state.logs.filter(l=>isRun(l)&&l.done!=='non'&&l.date>=addD(today(),-28)&&l.date<=today()).map(l=>l.date)),today()].sort();if(D.some((d,i)=>i&&diffD(D[i-1],d)>=8))return 0;return pl>0&&rn>=pl*.7&&rn<pl*.95?vB0:0})();
- const hab0=Math.max(m.wk.min||0,lwB,vKeep),v0=Math.max(40,Math.min(cap,Math.max(m.wk.min||60,lwB,vKeep,(m.long30.min||0)+(days.length-1)*25)));
+ const hab0=Math.max(m.wk.min||0,lwB,vKeep);let v0=Math.max(40,Math.min(cap,Math.max(m.wk.min||60,lwB,vKeep,(m.long30.min||0)+(days.length-1)*25)));
  // plus de jours choisis que ton volume actuel n'en porte : on part à 110 % au plus de ce volume, avec moins de sorties, puis elles reviennent une à une (Buist et al., 2008 ; Nielsen et al., 2014)
  const top8=Math.max(0,...[0,1,2,3,4,5,6,7].map(k=>m.logs.reduce((a,l)=>{const d=daysAgo(l.date);return a+(isRun(l)&&d>=k*7&&d<k*7+7?l.dur||0:0)},0))),frq=!m.runwalk&&hab0>=60&&days.length>=4&&v0>Math.max(hab0,top8*.9)*1.1;
  // volume de départ choisi (échelle 1 à 5) ; retour au volume habituel à +10 à +15 % par semaine (volume déjà toléré), puis au rythme du mode au-delà
- const vS=Math.max(30,Math.min(v0,Math.round(v0*ST.vf/5)*5,frq?Math.max(60,Math.floor(hab0*1.1/5)*5):Infinity)),gRe=hurt?1.05:Math.max(grow,ST.rep>=8&&!m.painRec&&!m.pb&&!p.injNow?1.2:0,[1.15,1.12,1.1,1.1][ST.since]-(m.prog===1?.03:0)),lowS=ST.vs<=2||ST.since>=2;
+ let vS=Math.max(30,Math.min(v0,Math.round(v0*ST.vf/5)*5,frq?Math.max(60,Math.floor(hab0*1.1/5)*5):Infinity));const gRe=hurt?1.05:Math.max(grow,ST.rep>=8&&!m.painRec&&!m.pb&&!p.injNow?1.2:0,[1.15,1.12,1.1,1.1][ST.since]-(m.prog===1?.03:0)),lowS=ST.vs<=2||ST.since>=2;
  // objectifs du programme : chaque course A de la période (avec son affûtage et sa récupération), puis l'objectif final
  // un programme d'endurance ou de vitesse garde son orientation : seules la phase spécifique et l'affûtage visent la course
  const dvG=isDev(g.kind)?g:mkGoal({kind:'base',disc:g.disc,dist:trail?20:10,dplus:trail?800:0,date:end,name:'Construire mon endurance'+(trail?' en trail':'')}),dv=isDev(g.kind);
  const TG=[...state.races.filter(r=>r.prio==='A'&&r.id!==g.race?.id&&r.date>=start&&(r.date<end||((!g.race||extR.length)&&r.date===end))&&!(r.dist>ageMaxKm(p.age))).map(r=>({date:r.date,g:goalOfRace(r),r})),...(dv?[]:[{date:gEnd,g,r:g.race||null,main:1}])];
  if(dv||(extR.length&&!TG.some(t=>t.date===end)))TG.push({date:end,g:dvG,r:null,dev:1});TG.sort((a,b)=>a.date===b.date?(a.dev||a.main?1:0)-(b.dev||b.main?1:0):a.date<b.date?-1:1);
  const tgW=t=>clamp(Math.floor(diffD(ws0,t.date)/7),0,W-1);for(let k=TG.length-2;k>=0;k--)if(tgW(TG[k])===tgW(TG[k+1])){const x=TG[k],y=TG[k+1];/* même semaine : une vraie course passe avant un chrono visé, l'objectif principal avant une autre course */TG.splice(y.dev||(y.main&&!y.r)||(x.main&&x.r)?k+1:k,1)}TG.at(-1).fin=1;
+ /* repère d'un bloc : la moyenne des 3 plus grosses semaines courues dans les 20 semaines avant lui (8 semaines d'entraînement au moins), course exclue */
+ const okUp=!hurt&&!m.hurt&&!m.painPause&&!m.painRec&&!m.pb&&!medH&&!m.runwalk&&m.prog>0,refBl=S=>{if(!okUp||S>addD(today(),6))return null;const A=[],G=[];for(let j=1;j<=20;j++){const a=addD(S,-7*j),L=state.logs.filter(l=>isRun(l)&&l.done!=='non'&&l.type!=='course'&&l.date>=a&&l.date<addD(a,7));A.push(L.reduce((x,l)=>x+(l.dur||0),0));G.push(Math.max(0,...L.map(l=>l.dur||0)))}
+  if(A.filter(x=>x>=60).length<8||A[0]+A[1]<=0)return null;const t3=a=>mean([...a].sort((x,y)=>y-x).slice(0,3)),pn=state.logs.some(l=>(l.pain||0)>=3&&l.date>=addD(S,-42)&&l.date<=today());return{v:t3(A),L:t3(G),pn}};
+ const upS=pn=>pn||(m.adapt?.f||0)<=-.25?1:p.inj||p.age>=60?1.02:LT==='durer'?1.03:[1,1.03,1.05,1.08,1.1][m.prog],stB=k=>addD(ws0,(k?tgW(TG[k-1])+1:0)*7),RB=TG.map((t,k)=>refBl(stB(k)));
+ /* début de programme juste après une préparation : on revient vers 85 % du volume déjà tenu, par étapes, au lieu de repartir du bas */
+ if(RB[0]&&!RB[0].pn&&!ST.since&&!ST.rep&&ST.vs>=5){const h=Math.max(60,hab0*1.15),w=Math.min(cap,RB[0].v*.85);if(w>v0){vS=Math.min(vS,Math.round(h/5)*5);v0=w}}
  const PF=[1,.9,1,1.12,1.2][m.prog],peakOf=gg=>{if(gg.kind==='base')return v0*1.3;const n=volNeed(gg,m);if(n)return Math.max(n.min*PF,v0*PR.vm,dv?v0*1.3:0);return v0*PR.vm};
  // pic de volume : ce que demandent les courses visées (le plus exigeant), selon ton mode de progression, jamais sous ton volume actuel, plafonné par ton temps disponible
  const needs=TG.map(t=>({t,n:volNeed(t.g,m)})),need=Math.max(...TG.map(t=>peakOf(t.g)));
@@ -2712,7 +2718,8 @@ function makePlan(m,keep){
  const ndB=gg=>{if(gg.kind==='base')return vB*1.3;const n=volNeed(gg,m);return Math.max(n?n.min*PF:0,vB*PR.vm,dv?vB*1.3:0)},topOf=x=>Math.max(v0,x*overF);
  let peak=Math.min(Math.max(v0,need)*overF,topOf(Math.max(...TG.map(t=>ndB(t.g)))),cap);if(hurt||m.prog===0)peak=Math.min(v0,cap);
  // chaque bloc vise le volume de SA course : on ne prépare pas un semi avec le volume du marathon qui suit
- const ndOf=t=>Math.min(Math.max(v0,peakOf(t.g)),cap),pkOf=t=>hurt||m.prog===0?Math.min(v0,cap):Math.min(Math.max(v0,peakOf(t.g))*overF,topOf(ndB(t.g)),cap);
+ const ndOf=t=>Math.min(Math.max(v0,peakOf(t.g)),cap),pkOf=t=>hurt||m.prog===0?Math.min(v0,cap):Math.max(Math.min(Math.max(v0,peakOf(t.g))*overF,topOf(ndB(t.g)),cap),Math.min(cap,t.up||0));
+ TG.forEach((t,k)=>{const a=RB[k],pv=k&&!a&&stB(k)>today()&&okUp?pkOf(TG[k-1]):0;t.up=a?a.v*upS(a.pn):pv?pv*upS(0):0});if(!hurt&&m.prog>0)peak=Math.min(cap,Math.max(peak,...TG.map(t=>t.up)));
  // croissance de la semaine : celle du mode, modulée par ton indice d'adaptation pour les semaines à venir (jusqu'à +60 % du rythme si tout devient facile, sans dépasser +10 % par semaine, +12 % en mode maximal ; jusqu'à l'arrêt si ça coince)
  const gAd=(g0,i)=>i<cur||AF===0?g0:AF>0?Math.min(Math.max(g0,1.1),1+(g0-1)*(1+.6*AF)):1+(g0-1)*(1+AF);
  const vol={need,peak,over:overF,af:AF,v0,vS,st:ST,cap,lim:hurt?'douleur':m.prog===0?'maintien':need>cap+1?'dispo':v0>=need-1?'actuel':null,needs:needs.filter(x=>x.n).map(x=>({name:x.t.g.name,obj:x.t.g.obj,disc:x.t.g.disc,target:x.t.g.target,...x.n}))};
@@ -2720,7 +2727,7 @@ function makePlan(m,keep){
  // affûtage selon la difficulté (km-effort) : 1 semaine jusqu'au 10 km, 2 du semi au marathon et en trail long, 3 pour l'ultra (Bosquet et al., 2007 ; Mujika et Padilla, 2003)
  const taperOf=(gg,n)=>{if(!['race','time'].includes(gg.kind)||n<=1)return 0;const t=gg.ke>=60||(gg.dist||0)>42.2?3:gg.ke>=20||(gg.dist||0)>10?2:1;return Math.min(n<=4?1:t,n-1)};
  const SG=[];{let s0=0;TG.forEach((t,k)=>{const e=tgW(t),n=e-s0+1,rl=['race','time'].includes(t.g.kind),tp=taperOf(t.g,n)||(n===1&&k&&t.r&&!TG[k-1].r?1:0)/* chrono visé la semaine d'avant : la semaine de course reste en affûtage */,sp=rl?Math.min(8,Math.round((n-tp)*.4)):0,bs=n-tp-sp,prev=k?TG[k-1]:null,post=prev?(prev.g.ke>=40?2:1):0,postS=!!prev&&prev.g.ke<40&&recDays(prev.g.ke)<7;/* AN5-05 : quelques jours faciles après toute course visée, même courte */
-  for(let i=s0;i<=e;i++){const off=i-s0;const dW=dv&&rl&&off<bs;SG[i]={off,t:dW?{date:t.date,g:dvG,r:null}:t,k,s0,e,n,tp,sp,bs,ph:dW?'dev':rl?(off<bs?'base':off<bs+sp?'spec':'affut'):'dev',kB:e-i,post:off<post?off+1:0,postN:post,postS,prev}}s0=e+1})}
+  for(let i=s0;i<=e;i++){const off=i-s0;const dW=dv&&rl&&off<bs;SG[i]={off,t:dW?{date:t.date,g:dvG,r:null,up:t.up}:t,k,s0,e,n,tp,sp,bs,ph:dW?'dev':rl?(off<bs?'base':off<bs+sp?'spec':'affut'):'dev',kB:e-i,post:off<post?off+1:0,postN:post,postS,prev}}s0=e+1})}
  // préparation de plus de 40 semaines : la préparation propre à la course garde sa durée habituelle (28 semaines sur marathon et trail long, 24 sinon) ; avant elle, des cycles d'environ 4 mois,
  // chacun un peu plus haut que le précédent en volume et en sortie longue, avec un départ de cycle allégé. On progresse jusqu'au bout sans tenir le volume maximal pendant des mois.
  /* cycles à thème : attribués en partant de la course, le plus proche d'elle en dernier ; sur une longue préparation, la suite générale se répète avant */
