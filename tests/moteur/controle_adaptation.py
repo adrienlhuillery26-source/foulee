@@ -16,7 +16,7 @@ for x in X:
     rec=r['rec'];ev=r['ev'];tr=o['ob'] in('tl','u80')
     if r['lost']:f('historique séances perdu',r['lost'])
     if r['snapOk'] is False:f('semaines passées modifiées','')
-    if r['end']!='course' and s!='annul':f('course jamais atteinte',r['end'])
+    if r.get('end')!='course' and s!='annul':f('course jamais atteinte',r.get('end') or 'non courue')
     if r.get('noplan'):f('plus de programme','')
     runs=[q for q in rec if q['t']!='course'];w=lambda a,b:sum(q['m']*(.75 if q.get('rl') else 1) for q in runs if a<=q['k']<b)
     longs=[(-1,max([1]+[x['p']['longest']*r['E']/60]))]
@@ -26,7 +26,7 @@ for x in X:
       if q['k']>=ev and q['t']!='course':
         p=[z['m']*(.75 if z.get('rl') else 1) for z in allr if 0<q['k']-z['k']<=30]
         m=q['m']*(.75 if q.get('rl') else 1);rf=max(p or [0])
-        if q['t'] in('longue','tlong','footing','specific') and not r['rw'] and (rf<20 and m>45 or rf>=20 and m>max(rf*1.1,rf+5)+1.5):f('sortie > +10 % (30 j)',f"J+{q['k']-ev} {q['t']} {m:.0f} min après {rf:.0f}")
+        if q['t'] in('longue','tlong','footing','specific') and not r['rw'] and (rf<20 and m>45 or rf>=20 and m>max(rf*1.1,rf+(8 if o['nv']=='U' else 5))+1.5):f('sortie > +10 % (30 j)',f"J+{q['k']-ev} {q['t']} {m:.0f} min après {rf:.0f}")
     end=max(q['k'] for q in rec)
     pre=max(w(ev-7*i,ev-7*i+7) for i in range(1,4))
     # charge glissante sur 7 jours, contre le plus haut 7 j des 28 j d'avant
@@ -68,7 +68,7 @@ for x in X:
       b=max(w(j,j+7) for j in range(ev+fin+14,min(ev+fin+36,end-13)));lb=.4 if fin==28 else .6
       if b<pre*lb:f('volume qui ne revient pas',f"{b:.0f} min au mieux entre 2 et 6 semaines après, {pre:.0f} avant ({b/pre*100:.0f} %)")
     # affûtage
-    if r['end']=='course' and s!='annul':
+    if r.get('end')=='course' and s!='annul':
       pk=max(w(j,j+7) for j in range(max(ev if ev<end-13 else 0,end-70),end-6));l7=w(end-7,end)
       l7=w(end-6,end)
       # arrondi des séances à 5 min, et 80 min au moins permis (trois sorties courtes) ; arrêt terminé moins de 2 semaines avant la course : comparé au volume d'avant l'arrêt

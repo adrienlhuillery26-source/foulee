@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests du moteur d'entraînement (vrai code, dans Chromium).
   python3 lancer.py              corrections + 210 plans + 4 coureurs avec imprévus (environ 5 min)
-  python3 lancer.py complet      corrections + 2 520 plans + 516 plans particuliers + 1 600 plans croisés (âge × blessure × courses A/B/C × mode) + 600 plans avec objectif à long terme + 27 coureurs × 31 imprévus (environ 50 min)
+  python3 lancer.py complet      corrections + 2 520 plans + 516 plans particuliers + 1 600 plans croisés (âge × blessure × courses A/B/C × mode) + 600 plans avec objectif à long terme + 30 coureurs × 31 imprévus (environ 55 min) ; la progression est toujours vérifiée
   python3 lancer.py ... --plans  sans les coureurs avec imprévus
   python3 lancer.py ... --noter  enregistre les résultats comme nouvelle référence
 Échoue si une correction ne tient plus, ou si un critère compte plus de plans en échec que dans reference.json."""
@@ -14,6 +14,9 @@ def ensemble(cmds):
         P = [subprocess.Popen(c) for c in cmds[i:i + N]]
         if any([p.wait() for p in P]): sys.exit('un simulateur s\'est arrêté en erreur')
 ko = subprocess.run(['node', 'corrections.js']).returncode
+# chaque profil progresse-t-il ? détection des progrès, puis 17 coureurs sur trois courses de suite (2 en passage court)
+prg = [['node', 'progression.js', 'detection', '4', '8', '12']] + [['node', 'progression.js', *[str(i) for i in g]] for g in ([1, 5, 9, 13], [2, 6, 10, 14, 0], [3, 7, 11, 15, 16])] if mode == 'complet' else [['node', 'progression.js', 'detection'], ['node', 'progression.js', '0'], ['node', 'progression.js', '10']]
+if any([p.wait() for p in [subprocess.Popen(c) for c in prg]]): ko = 1
 for f in glob.glob(SORTIE + '/*_[0-9].json') + glob.glob(SORTIE + '/ad/*.json'): os.remove(f)
 grp = ['tout', 'age', 'bless', 'prog', 'abc', 'croise', 'vision'] if mode == 'complet' else ['court']
 ensemble([['node', 'sim.js', g, str(i), str(N)] for g in grp for i in range(N)])
