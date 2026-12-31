@@ -17,6 +17,8 @@ ko = subprocess.run(['node', 'corrections.js']).returncode
 # chaque profil progresse-t-il ? détection des progrès, puis 17 coureurs sur trois courses de suite (2 en passage court)
 prg = [['node', 'progression.js', 'detection', '4', '8', '12']] + [['node', 'progression.js', *[str(i) for i in g]] for g in ([1, 5, 9, 13], [2, 6, 10, 14, 0], [3, 7, 11, 15, 16])] if mode == 'complet' else [['node', 'progression.js', 'detection'], ['node', 'progression.js', '0'], ['node', 'progression.js', '10']]
 if any([p.wait() for p in [subprocess.Popen(c) for c in prg]]): ko = 1
+# couleurs et toucher du graphique de volume, en relief puis à plat
+for c in (['frontale:sombre'], ['frontale:sombre', 'plat']): ko = subprocess.run(['node', 'barres.js', *c]).returncode or ko
 for f in glob.glob(SORTIE + '/*_[0-9].json') + glob.glob(SORTIE + '/ad/*.json'): os.remove(f)
 grp = ['tout', 'age', 'bless', 'prog', 'abc', 'croise', 'vision'] if mode == 'complet' else ['court']
 ensemble([['node', 'sim.js', g, str(i), str(N)] for g in grp for i in range(N)])
